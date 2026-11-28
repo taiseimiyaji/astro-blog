@@ -1,4 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Lyricrime.com</title><description>技術本駆動系WEBエンジニアの備忘録 気になっている技術をキャッチアップするために記事にしたりしています。あくまで個人的な感想を含んだ備忘録です。</description><link>https://www.lyricrime.com/</link><language>ja</language><item><title>AI時代の開発環境の見直し</title><link>https://www.lyricrime.com/posts/software-dev-env/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/software-dev-env/</guid><description>## はじめに
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Lyricrime.com</title><description>技術本駆動系WEBエンジニアの備忘録 気になっている技術をキャッチアップするために記事にしたりしています。あくまで個人的な感想を含んだ備忘録です。</description><link>https://www.lyricrime.com/</link><language>ja</language><item><title>pstackから見るAI開発における検証と環境</title><link>https://www.lyricrime.com/posts/ai-pstack/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/ai-pstack/</guid><description>## はじめに
+
+以前、[AI時代の開発環境の見直し](https://lyricrime.com/posts/software-dev-env/)という記事で、AIが実装と検証を進められる環境をクラウド上に用意したい、という話を書いた。
+
+手元のPCで複数のworktreeを管理し、必要なアプリやDBを起動して、MRごとの確認を進める。この部分を基盤へ移せれば、ローカルのメモリや共有CIの待ち時...</description><pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate><category>ai</category></item><item><title>AI時代の開発環境の見直し</title><link>https://www.lyricrime.com/posts/software-dev-env/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/software-dev-env/</guid><description>## はじめに
 
 AIに並列で開発を任せるようになって、先に音を上げたのは自分ではなく、手元のPCと共有CIのほうだった。
 
