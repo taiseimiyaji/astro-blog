@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="ja"><head><title>pstackから見るAI開発における検証と環境</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="## はじめに
+
+以前、[AI時代の開発環境の見直し](https://lyricrime.com/posts/software-dev-env/)という記事で、AIが実装と検証を進められる環境をクラウド上に用意したい、という話を書いた。
+"><style>html{color:#f6f7f9;background-color:#23272f;font-size:16px}.header{color:#f6f7f9;border-bottom:.5px solid;justify-content:space-around}.header-link div{color:#f6f7f9}.header-link{border-color:#f6f7f9;justify-content:space-around;width:94vw;max-width:70rem;margin:0 auto;padding:.5rem;font-size:1.5rem;display:flex}.header .title{text-align:center;border-bottom:.5px solid;padding:2rem;font-size:2.5rem;font-weight:700}.card{box-sizing:border-box;color:#f6f7f9;background-color:#23272f;border:1px solid #f6f7f9;border-radius:1rem;flex-direction:column;gap:1rem;padding:2rem;display:flex}.card .title{overflow:inherit;font-size:large}.card:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.card-list{flex-direction:column;gap:1rem;display:flex}code{font-size:1rem}:root{--accent:124, 58, 237;--accent-gradient:linear-gradient(45deg, rgb(var(--accent)), #da62c4 30%, white 60%)}html{font-family:system-ui,sans-serif}code{font-family:Menlo,Monaco,Lucida Console,Liberation Mono,DejaVu Sans Mono,Bitstream Vera Sans Mono,Courier New,monospace}.content{width:94vw;max-width:70rem;margin:0 auto;padding:2rem 0}.content .post{overflow-wrap:normal;overflow:hidden}.content p,.content ul li,.content ol li{line-height:1.7}a{color:#f6f7f9;text-decoration:none}img{width:100%}*,:before,:after{box-sizing:border-box}.card-container{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:1rem;padding:1rem;display:grid}.sns-button{color:#fff;text-align:center;cursor:pointer;background-color:#23272f;border:1px solid #fff;border-radius:.5rem;justify-content:center;align-items:center;width:100%;max-width:100%;margin:0;padding:1rem;font-size:1.25rem;transition:background-color .3s,box-shadow .3s;display:flex;box-shadow:0 4px 6px #0000001a}.sns-button:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.sns-button svg{stroke:currentColor;fill:currentColor;stroke-width:0;width:1.5em;height:1.5em;margin-right:.5rem}pre.astro-code.github-dark{border-radius:.2rem;padding:1rem;overflow-x:auto;background-color:#2d333b!important}.footer{border-top:1px solid #f6f7f9;align-items:center;max-height:2rem;padding:1rem;display:flex}.footer .copyright{order:1}.footer .icons{order:2;width:2rem;height:2rem;margin-left:auto}
+html{color:#f6f7f9;background-color:#23272f;font-size:16px}.header{color:#f6f7f9;border-bottom:.5px solid;justify-content:space-around}.header-link div{color:#f6f7f9}.header-link{border-color:#f6f7f9;justify-content:space-around;width:94vw;max-width:70rem;margin:0 auto;padding:.5rem;font-size:1.5rem;display:flex}.header .title{text-align:center;border-bottom:.5px solid;padding:2rem;font-size:2.5rem;font-weight:700}.footer{border-top:1px solid #f6f7f9;align-items:center;max-height:2rem;padding:1rem;display:flex}.footer .copyright{order:1}.footer .icons{order:2;width:2rem;height:2rem;margin-left:auto}.card{box-sizing:border-box;color:#f6f7f9;background-color:#23272f;border:1px solid #f6f7f9;border-radius:1rem;flex-direction:column;gap:1rem;padding:2rem;display:flex}.card .title{overflow:inherit;font-size:large}.card:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.card-list{flex-direction:column;gap:1rem;display:flex}.content a{text-decoration:underline}.content table{border-collapse:collapse;width:100%;margin:2rem 0}.content table th,.content table td{text-align:left;border:1px solid #f6f7f9;padding:.5rem}.content table th{color:#f6f7f9;background-color:#f6f7f933;font-weight:700}.content table tr:nth-child(odd){background-color:#f6f7f91a}.content table tr:nth-child(2n){background-color:#f6f7f90d}.content blockquote{color:#f6f7f9;overflow-wrap:break-word;background-color:#f6f7f91a;border-left:4px solid #f6f7f9;margin:1rem 0;padding:1rem;font-style:italic}.content blockquote p{margin:0}.content h2{color:#f6f7f9;border-bottom:2px solid #f6f7f9;margin:2rem 0 1rem;padding-bottom:.5rem;font-size:1.5rem;font-weight:700}
+</style></head><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-ZBD90YGZ4N"></script><script type="module">window.dataLayer=window.dataLayer||[];function e(){dataLayer.push(arguments)}e(`js`,new Date),e(`config`,`G-ZBD90YGZ4N`);</script><body><main><div class="header"><div class="title"><a href="/">Lyricrime.com</a></div><div class="header-link"><a href="/"><div>Blog</div></a><a href="/note"><div>Note</div></a><a href="/profile"><div>Profile</div></a></div></div><div class="content"><div class="date">2026/11/28</div><h1>pstackから見るAI開発における検証と環境</h1><div class="post"><h2 id="はじめに">はじめに</h2>
+<p>以前、<a href="https://lyricrime.com/posts/software-dev-env/">AI時代の開発環境の見直し</a>という記事で、AIが実装と検証を進められる環境をクラウド上に用意したい、という話を書いた。</p>
+<p>手元のPCで複数のworktreeを管理し、必要なアプリやDBを起動して、MRごとの確認を進める。この部分を基盤へ移せれば、ローカルのメモリや共有CIの待ち時間に制約される場面は減らせそうだ。</p>
+<p>ただ、実行する場所が用意できても、AIが何を確認すれば仕事を終えてよいのかは、まだ決まらない。アプリが起動したことと、依頼した変更が正しく動いたことは別だし、検証した内容が次のセッションへ引き継がれなければ、また同じ調査から始まってしまう。</p>
+<p>この手の終了条件や検証などの諸々はskillに少しずつ組み込んでいくことで改善していくと思うが、たまにAI活用といえば先にskillを作って自動化だ!と息巻いている人がおり、このタイプの人のAI活用は大半がズレていて失敗する。結局のところ、ソフトウェア開発の本質は、ユーザーが必要とするものを作ることにある。AI活用はそのための手段であり、AIに任せるべきことと人間がやるべきことを見極めることが重要だ。</p>
+<p>このあたりを考える材料として、Lauren Tan（poteto）氏の<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/README.md">pstack</a>を読んでみた。興味を持ったのは、実装を進める手順に加えて、検証方法を作ることや、繰り返す失敗をリポジトリの構造で防ぐことまで扱っている点だ。</p>
+<p>今回は公開されている定義から、その考え方と、自分が構想している開発基盤への取り入れ方を整理する。導入して効果を測るのはこれからになる。</p>
+<h2 id="pstackとは">pstackとは</h2>
+<p>pstackは、AIエージェント向けのSkills、プレイブック、サブエージェント定義、補助スクリプトなどをまとめたパッケージだ。元々Cursorのエンジニアだったため元々の内容はcursor/pluginsリポジトリに置かれている。</p>
+<p>入口となるのは<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/poteto-mode/SKILL.md">poteto-mode</a>で、依頼を読み、調査、バグ修正、機能開発などに応じたプレイブックを選び、途中で必要になるスキルを使う。個々のスキルを全部覚えて、毎回人間が順番を指定する使い方を前提にしているわけではない。</p>
+<p>例えばバグ修正なら、現象を再現し、原因を絞り、修正し、同じ操作で結果を確かめる。<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/poteto-mode/playbooks/bug-fix.md">bug-fixの定義</a>には、その流れが作業手順として書かれている。実装前の構造を考えるarchitectや、変更を壊せるか調べるinterrogateもある。</p>
+<p>ここで、ハーネスとの役割を分けておきたい。ハーネスは、CursorやClaude Codeなど、モデルとツール、会話、権限をつなぐ実行環境を指している。まあそもそも定義自体はふわっとしているが、環境やlinterなどのプログラミングで実現される制約のことを指すことが多いと思う。pstackはその環境で動くエージェントに、仕事の進め方を与える。</p>
+<p>長時間の作業や複数PRの進行を扱う手順も含まれているが、自分が欲しいECS上の実行環境や、社内向けの権限管理まで一式で用意してくれるものではない。基盤と組み合わせるなら、この役割分担を先に決めておく必要がある。</p>
+<h2 id="一つの仕事を信頼できるところから始める">一つの仕事を信頼できるところから始める</h2>
+<p>READMEで、pstackの方向をよく表しているのが次の一文だった。</p>
+<blockquote>
+<p>if you want to go fast, go deep first.</p>
+</blockquote>
+<p>まず一つの仕事を深く理解し、検証できるコードを書く。そのエージェントの仕事を信頼できるようになれば、並列化も安心して進められる、という考え方だ。</p>
+<p>自分は開発環境の話を考えるとき、どうしても同時に何個のタスクを動かせるかへ意識が向きやすい。ただ、それぞれの完了を確かめる方法が曖昧なままだと、並列度を上げた分だけ、最後に自分が確認する仕事も増えてしまうと思う。</p>
+<p><a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/architect/SKILL.md">architect</a>では、変更が触れるシステムをたどり、型や関数、モジュールの形を考え、状態の所有者や呼び出し側の負担を検討する。</p>
+<p><a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/why/SKILL.md">why</a>は、設計理由を導入時のコミットやPRの議論から調べ、記録と推論を分ける。</p>
+<p>実装を急ぐ前に、何が起きていて、なぜ今の形になっているのかを理解する。これは人間の開発でも必要だったことだが、AIへ作業を渡すときにも、その工程を省かずに手順として持たせようとしている。</p>
+<p>一方で、過去の理由が記録されていなければ、whyを使っても分からない。自分の環境でも、Issue、MR、仕様の版、判断理由がたどれる状態にしておく必要がある。調べるスキルと、調べられる記録は両方必要になる。この部分は基盤構築の上でも参考にしている。</p>
+<h2 id="検証する方法まで成果物にする">検証する方法まで成果物にする</h2>
+<p>自分の環境に取り入れるなら、最初に見たいのは<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/create-verification-skill/SKILL.md">create-verification-skill</a>だ。</p>
+<p>これは、対象リポジトリを調べ、プロジェクト専用の検証スキルを作るものだ。アプリの起動方法、操作できる入口、結果の観測方法、並列実行時の分離方法などを確認し、次のエージェントが読んで実行できる手順へまとめる。</p>
+<p>生成する手順には、次の要素がある。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>要素</th><th>手順に含めること</th></tr></thead><tbody><tr><td>Launch</td><td>起動コマンドと、利用できる状態になったことの確認</td></tr><tr><td>Doctor</td><td>正しいビルド、ポート、認証状態など、操作対象の確認</td></tr><tr><td>Drive</td><td>実アプリを操作する具体的なコマンドや手順</td></tr><tr><td>Evidence</td><td>操作と結果、副作用を示す証跡の保存</td></tr><tr><td>Cleanup</td><td>自分が作った環境の後片づけと、証跡の保持</td></tr><tr><td>Helpers</td><td>補助スクリプトと、その実行方法</td></tr></tbody></table>
+<p>既存のPlaywrightやHTTPの操作手段などがあれば、それを利用する。さらに主要機能のマップを作り、生成した手順で少なくとも一つの機能を実際に動かす。片づけた後にも証跡が残っていることまで確かめる、という定義になっている。</p>
+<p>このスキルが面白いのは、今回の作業者が動かせるだけで終わらせず、そのアプリを知らない次のエージェントへ渡すことを考えている点だ。</p>
+<p>例えば予約を作成するAPIなら、利用者が通るAPIからリクエストを送り、応答と保存された予約を確認する。重複予約をどう扱うかが仕様に含まれるなら、その条件も確認する。内部関数を直接呼んで都合のよい状態を作るだけでは、実際の入口からその状態に到達できることは分からない。</p>
+<p><a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/principle-prove-it-works/SKILL.md">Prove It Works</a>も、実際の機能、値、差分を直接確認する原則だ。コンパイル成功や自己申告を、実際の結果の代わりにしない。可能なら確認方法自体をスクリプトにする。</p>
+<p>自分の周辺では、テスト仕様と実行証跡がスプレッドシート中心で管理される場面がある。そこに書かれた操作や期待値のうち、繰り返せるものをGitで管理する手順へ移せれば、AIも人間も同じ確認を実行しやすくなると思う。</p>
+<p>ただし、確認手順に書かれた期待値そのものが正しいかは別に考える必要がありそう。以前の<a href="https://lyricrime.com/posts/software-verification/">検証についての記事</a>で考えたように、仕様の矛盾や、実際の利用に合わない振る舞いを探る仕事も残る。自動化する確認と、何を確かめるべきかを考える仕事を、両方進めたい。</p>
+<p>多くの場合、バグとして流出してしまうもののほとんどは考慮漏れなど仕様の不備であり、単なる実装のミスであるケースは生成AIの活用もあって減ってきている。</p>
+<p>アプリが変わった後のために、<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/maintain-verification-skill/SKILL.md">maintain-verification-skill</a>も用意されている。手順とアプリのずれを調べ、実際に動かす。アプリ側の不具合を見つけた場合は、それを報告し、説明を書き換えて正常扱いにしない。この区別は、検証手順を保守するうえで必要になる。</p>
+<h2 id="繰り返す失敗を構造で防ぐ">繰り返す失敗を構造で防ぐ</h2>
+<p>もう一つ、自分が取り入れたいのが<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/correct/SKILL.md">correct</a>の考え方だ。</p>
+<p>AIが同じ間違いをしたとき、AGENTS.mdへ注意を書き足す方法は取りやすい。ただ、注意が増えても、読まれなかったり、別の既存コードを参考にされたりすれば、同じ間違いは起きる。このAGENTS.mdも冒頭に述べたとりあえずスキル作成と同じパターンで、AI活用を頑張ろうとしているもののズレている人がよく取る方法だと思う。そもそもコンテキストを毎回読み込むコストを認識できておらず、AGENTS.mdに書き足しているのを見ると要注意のサインだと思う。</p>
+<p>correctでは、繰り返す失敗を分類し、まず設計でなくせないかを考える。次に型、lintやCI、振る舞いのテストで防ぎ、文章のルールは機械的に強制しにくい判断について使う。追加したチェックが、実際に過去の誤りで失敗することも確かめる。</p>
+<p>例えば、イベントの再送による二重処理が問題なら、エージェントに毎回「重複に気を付けて」と伝えるだけでは足りない。自分が作る基盤なら、どの処理を一回とみなすかを定義し、一意制約や条件付き更新などで二重確定を防ぐ設計を検討する。</p>
+<p>状態を更新する方法が何通りもあって、その一部だけが制約を守っているなら、AIは近くにある別の実装を参考にするかもしれない。更新方法を一つの責務へ集め、誤った経路を使いにくくすることが、次の作業者への引き継ぎにもなる。</p>
+<p><a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/principle-build-the-lever/SKILL.md">Build the Lever</a>も、繰り返す仕事を小さなスクリプトやcodemodなどへ移す方向の原則だ。毎回エージェントが考え直さなくてよい部分を、実行できる形で残す。この積み重ねは、共通Skillsを増やすことと同じくらい重要だと思う。</p>
+<p>並行処理のように、具体的なテストケースだけでは追いにくい性質には、<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/create-formal-verification-skill/SKILL.md">create-formal-verification-skill</a>もある。例えば自分の基盤なら、取り消したRunが遅れて届いたイベントで実行中へ戻らないことを、対象の一つにできそうだ。ただし、検証した性質、モデル、前提、探索範囲を明示する必要があり、そこでの合格をシステム全体の正しさへ広げることはできない。</p>
+<h2 id="並列化するときは確認と責任も分ける">並列化するときは確認と責任も分ける</h2>
+<p>pstackには、同じ課題の複数案を比較する<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/arena/SKILL.md">arena</a>や、複数の作業を集約する<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/swarm/SKILL.md">swarm</a>がある。ただ、並列化のためには、仕事を渡す先を増やす以外の設計も必要になる。</p>
+<p><a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/principle-separate-before-serializing-shared-state/SKILL.md">共有状態に関する原則</a>では、複数の作業者が同じ場所へ書くとき、まず出力を分けられないかを考える。共有が必要な箇所には、ロックや単一の書き込み担当などを用意する。</p>
+<p>自分の環境でも、worktreeを分けたのに、検証用DBや出力先は同じ、という構成では競合が残る。コードだけでなく、データやポート、証跡の保存先まで、それぞれの実行に対応づけたい。</p>
+<p>レビューの<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/interrogate/SKILL.md">interrogate</a>も、今回確認した定義では、実行で示せた指摘を残す。担当エージェントが再現コマンドと結果を報告し、親側でも再実行する。レビュー自体は修正を適用しない。</p>
+<p>自分が判断したいのも、その指摘がどの条件で成立し、実際に何が起きたのかだ。再現できた指摘と、追加調査が必要な懸念が分かれていれば、後から追いやすくなる。もっとも、契約や運用のようにその場の実行だけでは判断できない観点もあるので、自分のレビューではそれらを別に残せるようにしたい。</p>
+<h2 id="自分の開発基盤に取り入れるなら">自分の開発基盤に取り入れるなら</h2>
+<p>今考えているのは、GoとReactで操作や管理の入口を作り、ECS FargateもしくはEKS上でCodexやClaude CodeのCLIを動かす基盤だ。pstackを使う場合も、既存のハーネスをそのまま実行し、その中で共通の手順とプロジェクト固有の検証スキルを読ませる形がよさそうだと思っている。</p>
+<p>ここからはpstackの標準機能の説明ではなく、自分の環境へ組み込むための案になる。</p>
+<h3 id="gitlabへの接続を用意する">GitLabへの接続を用意する</h3>
+<p>そもそもこの手のスキルやツールの多くはGitHubを前提としていることが多く、接続やスキルの記述は社内で利用するならGitLab向けに書き換える必要がある。この点ではどんなに機能的に並んでいたとしてもAI時代にはGitLabのビハインドは大きい。</p>
+<h3 id="検証したコードと結果を結びつける">検証したコードと結果を結びつける</h3>
+<p>前回の開発環境の記事で残した課題の一つが、検証したコードと、実際にマージするコードの同一性だった。</p>
+<p>ここは、AIの最終メッセージから毎回読み取る運用にせず、実行の記録として持ちたい。例えば、次の情報を一緒に残す。</p>
+<ul>
+<li>対象リポジトリ、コミットSHA、比較先のSHA。未コミット変更を含めたなら、その差分。</li>
+<li>実行した検証ケース、コマンド、期待する結果と実測結果。</li>
+<li>使用したモデル、ハーネス、スキル、実行環境の版。</li>
+<li>成功、失敗、実行できなかったものの区別と、証跡の保存先。</li>
+</ul>
+<p>これは自分の基盤向けに考えている記録項目で、pstackが標準APIとして定めているものではない。</p>
+<p>期待する振る舞いと検証手順はGitへ置き、実行ごとの結果は<a href="https://docs.gitlab.com/ci/jobs/job_artifacts/">GitLab artifacts</a>やS3へ残す。<a href="https://playwright.dev/docs/trace-viewer">Playwright Trace</a>を使えば、画面の最終状態に加え、そこへ至る操作や実行内容も確認できる。証跡には保存期間と閲覧範囲も必要になる。E2Eなど他のフレームワークも検討しているのでこれに限った話ではないが、どの形にしても検証結果を残す必要がありそうだ。</p>
+<p>ただ、記録があれば結果の正しさまで保証されるわけではない。信頼する実行経路と、必須の確認をどこに置くかも決める必要がある。さらに対象ブランチの更新や別MRとの統合で内容が変われば、以前の検証結果をそのまま使えるとは限らない。統合した状態の確認と、リリース前に通す条件は引き続き必要だと考えている。</p>
+<h3 id="コンテナを止めても仕事を引き継げるようにする">コンテナを止めても仕事を引き継げるようにする</h3>
+<p>pstackには<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/poteto-mode/playbooks/pause-safely.md">pause safely</a>と<a href="https://github.com/cursor/plugins/blob/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/pstack/skills/poteto-mode/playbooks/session-pickup.md">session pickup</a>がある。安全な区切りで作業を止め、WIPコミットや再開メモを残し、次のセッションが記録と作業状態を確認して再開する手順だ。</p>
+<p>ECS上で使うなら、この手順を永続化へつなぐ必要がある。原版の再開メモには/tmp配下を使う例もあるが、<a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/bind-mounts.html">Fargateの一時ストレージ</a>を、タスク停止後にも残る保存先として扱うことはできない。ローカルのWIPコミットも、作業領域ごと失えば戻せない。</p>
+<p>目的と採用した判断、branchとHEAD、残しておく必要がある変更、完了した検証、未完了事項、次に行う操作を、タスクの外へ保存したい。その記録から新しいWorkerが作業を再構成できれば、実行環境を止めることと、仕事を失うことを分けられる。</p>
+<p>また、一つのWorkspaceに複数のSessionが属することと、同じ書き込み可能な作業領域を共有することも分けて考えたい。独立した実行ごとに作業領域を割り当て、共通の台帳から状態を追う。ECSタスクを増やす処理と、ハーネス内でサブエージェントを使う処理も、それぞれ基盤側でどう扱うかを決める必要がある。</p>
+<h2 id="まず一つの検証を引き継いでみる">まず一つの検証を引き継いでみる</h2>
+<p>pstackを読んで、自分が最初に試したいことはかなり絞れた。</p>
+<p>一つのプロジェクトを選び、主要な機能を3〜5個ほど対象にして、起動から操作、結果の確認、後片づけまでを実行できる検証手順を用意する。そして、新しいセッションへその手順を渡して、再説明せずに同じ確認ができるかを見たい。</p>
+<p>その後、現在の進め方、検証手順だけを追加した進め方、pstackのルーティングやレビューも使う進め方を、小さな変更で比較する。モデルと初期状態を揃え、それぞれ新しいセッションで試す。何が効果を持ったのかを分けて見られる形にしたい。</p>
+<p>確認したいのは、完了報告を再現できたか、見落としや誤検出がどう変わったか、人が説明し直す時間が減ったか、といった点だ。並列の試行やレビューを増やせば、モデルの利用量や計算時間も増えるので、手戻りの減少と合わせて評価する必要がある。最初の数件で、一般的な生産性向上率まで言うつもりはない。</p>
+<p>以前、<a href="https://lyricrime.com/posts/software-factory/">ソフトウェアファクトリーについて</a>書いたときには、エージェントが仕事を進める工程と、結果を受け取って改善する仕組みを考えていた。pstackは、その工程をどのような手順や判断基準に落とすかを考えるための、具体的な材料になった。</p>
+<p>自分が欲しい開発環境では、一つの作業を終えたときに、変更と検証結果が残り、次の作業者がそこから始められるようにしたい。まずはその単位を一つ作り、新しいセッションで確かめるところから進めようと思う。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>結局のところ、AI活用は、AIに任せるべきことと人間がやるべきことを見極めることが重要ということが流行っているスキルなどを見てもわかる。</p>
+<p>ただ、実際のところこれらのスキルの多くはそのまま利用できず、自分の業務を行いながら、いいところをエッセンスとして取り入れることになる。スキルだけを作って解決するものでもなく、AGENTS.mdに書き足すといった安直な方法で解決するでもなく、また結局のところハーネスの多くも問題を解決しなかったことは認識しておきたい。生成AI発展のための諸問題を解決したのは結局のところモデル性能の向上であり、一過性の対策に過ぎない。AIをうまく使うことよりもソフトウェア開発の基礎、ユーザーの立場になって考えることなどが重要であり、AI活用はそのための手段であることを忘れないようにしたい。
+ß</p></div></div><div class="footer"><div class="copyright">©︎ 2024 taisei miyaji</div><div class="icons"><span class="github"><a href="https://github.com/taiseimiyaji" target="_blank" rel="noopener"><img src="/github-mark/github-mark-white.png" width="100%" height="100%" alt="github"/></a></span></div></div></main></body></html>
