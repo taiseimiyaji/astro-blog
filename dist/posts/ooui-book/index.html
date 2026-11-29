@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="ja"><head><title>「オブジェクト指向UIデザイン」を今読んで考えたこと</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="## はじめに
+
+最近、『オブジェクト指向UIデザイン ― 使いやすいソフトウェアの原理』という書籍を読んでいます。
+
+普段はバックエンドを中心にソフトウェア開発を行っていますが、ある程度UI実装も元々担当していて、ReactやVueも触っ"><style>html{color:#f6f7f9;background-color:#23272f;font-size:16px}.header{color:#f6f7f9;border-bottom:.5px solid;justify-content:space-around}.header-link div{color:#f6f7f9}.header-link{border-color:#f6f7f9;justify-content:space-around;width:94vw;max-width:70rem;margin:0 auto;padding:.5rem;font-size:1.5rem;display:flex}.header .title{text-align:center;border-bottom:.5px solid;padding:2rem;font-size:2.5rem;font-weight:700}.card{box-sizing:border-box;color:#f6f7f9;background-color:#23272f;border:1px solid #f6f7f9;border-radius:1rem;flex-direction:column;gap:1rem;padding:2rem;display:flex}.card .title{overflow:inherit;font-size:large}.card:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.card-list{flex-direction:column;gap:1rem;display:flex}code{font-size:1rem}:root{--accent:124, 58, 237;--accent-gradient:linear-gradient(45deg, rgb(var(--accent)), #da62c4 30%, white 60%)}html{font-family:system-ui,sans-serif}code{font-family:Menlo,Monaco,Lucida Console,Liberation Mono,DejaVu Sans Mono,Bitstream Vera Sans Mono,Courier New,monospace}.content{width:94vw;max-width:70rem;margin:0 auto;padding:2rem 0}.content .post{overflow-wrap:normal;overflow:hidden}.content p,.content ul li,.content ol li{line-height:1.7}a{color:#f6f7f9;text-decoration:none}img{width:100%}*,:before,:after{box-sizing:border-box}.card-container{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:1rem;padding:1rem;display:grid}.sns-button{color:#fff;text-align:center;cursor:pointer;background-color:#23272f;border:1px solid #fff;border-radius:.5rem;justify-content:center;align-items:center;width:100%;max-width:100%;margin:0;padding:1rem;font-size:1.25rem;transition:background-color .3s,box-shadow .3s;display:flex;box-shadow:0 4px 6px #0000001a}.sns-button:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.sns-button svg{stroke:currentColor;fill:currentColor;stroke-width:0;width:1.5em;height:1.5em;margin-right:.5rem}pre.astro-code.github-dark{border-radius:.2rem;padding:1rem;overflow-x:auto;background-color:#2d333b!important}.footer{border-top:1px solid #f6f7f9;align-items:center;max-height:2rem;padding:1rem;display:flex}.footer .copyright{order:1}.footer .icons{order:2;width:2rem;height:2rem;margin-left:auto}
+html{color:#f6f7f9;background-color:#23272f;font-size:16px}.header{color:#f6f7f9;border-bottom:.5px solid;justify-content:space-around}.header-link div{color:#f6f7f9}.header-link{border-color:#f6f7f9;justify-content:space-around;width:94vw;max-width:70rem;margin:0 auto;padding:.5rem;font-size:1.5rem;display:flex}.header .title{text-align:center;border-bottom:.5px solid;padding:2rem;font-size:2.5rem;font-weight:700}.footer{border-top:1px solid #f6f7f9;align-items:center;max-height:2rem;padding:1rem;display:flex}.footer .copyright{order:1}.footer .icons{order:2;width:2rem;height:2rem;margin-left:auto}.card{box-sizing:border-box;color:#f6f7f9;background-color:#23272f;border:1px solid #f6f7f9;border-radius:1rem;flex-direction:column;gap:1rem;padding:2rem;display:flex}.card .title{overflow:inherit;font-size:large}.card:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.card-list{flex-direction:column;gap:1rem;display:flex}.content a{text-decoration:underline}.content table{border-collapse:collapse;width:100%;margin:2rem 0}.content table th,.content table td{text-align:left;border:1px solid #f6f7f9;padding:.5rem}.content table th{color:#f6f7f9;background-color:#f6f7f933;font-weight:700}.content table tr:nth-child(odd){background-color:#f6f7f91a}.content table tr:nth-child(2n){background-color:#f6f7f90d}.content blockquote{color:#f6f7f9;overflow-wrap:break-word;background-color:#f6f7f91a;border-left:4px solid #f6f7f9;margin:1rem 0;padding:1rem;font-style:italic}.content blockquote p{margin:0}.content h2{color:#f6f7f9;border-bottom:2px solid #f6f7f9;margin:2rem 0 1rem;padding-bottom:.5rem;font-size:1.5rem;font-weight:700}
+</style></head><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-ZBD90YGZ4N"></script><script type="module">window.dataLayer=window.dataLayer||[];function e(){dataLayer.push(arguments)}e(`js`,new Date),e(`config`,`G-ZBD90YGZ4N`);</script><body><main><div class="header"><div class="title"><a href="/">Lyricrime.com</a></div><div class="header-link"><a href="/"><div>Blog</div></a><a href="/note"><div>Note</div></a><a href="/profile"><div>Profile</div></a></div></div><div class="content"><div class="date">2026/11/28</div><h1>「オブジェクト指向UIデザイン」を今読んで考えたこと</h1><div class="post"><h2 id="はじめに">はじめに</h2>
+<p>最近、『オブジェクト指向UIデザイン ― 使いやすいソフトウェアの原理』という書籍を読んでいます。</p>
+<p>普段はバックエンドを中心にソフトウェア開発を行っていますが、ある程度UI実装も元々担当していて、ReactやVueも触っていましたが、生成AIの活用によってよりフロントエンドも含めて一人で作成できるようになってきました。</p>
+<p>一方で、UIを実装すること自体は容易になったものの、生成されたUIの何が良くて何が悪いのか、どういった方針で改善していくべきなのかを考えるための知識は別途必要になります。</p>
+<p>バックエンドの設計に関しては、DDDやクリーンアーキテクチャといった設計の考え方を学んできましたが、UIに関しても同じように設計の原理原則を学んでおきたいということで今回この書籍を読んでいます。</p>
+<p>今回は書籍の内容を簡単に紹介しつつ、バックエンドエンジニアとして感じたことや、生成AI時代のソフトウェア開発、ユーザーインターフェースについて考えたことをまとめます。</p>
+<h2 id="オブジェクト指向uiデザインとは">オブジェクト指向UIデザインとは</h2>
+<p>オブジェクト指向UI（Object Oriented User Interface、以下OOUI）とは、ユーザーが関心を持つオブジェクトを起点としてユーザーインターフェースを設計する考え方です。</p>
+<p>対比されるものとしてタスク指向UIがあります。</p>
+<h2 id="タスク指向uiとオブジェクト指向ui">タスク指向UIとオブジェクト指向UI</h2>
+<p>例えば予約管理システムを作成する場合を考えてみます。</p>
+<p>タスク指向UIの場合は、以下のような機能を起点として画面が構成されます。</p>
+<ul>
+<li>予約を確認する</li>
+<li>予約を変更する</li>
+<li>予約をキャンセルする</li>
+<li>顧客の予約履歴を確認する</li>
+</ul>
+<p>ユーザーはまず何をするかを選択し、その後に操作対象となる予約を選択します。</p>
+<p>一方で、OOUIの場合は以下のようなオブジェクトを起点として画面が構成されます。</p>
+<ul>
+<li>予約</li>
+<li>顧客</li>
+<li>スタッフ</li>
+<li>サービス</li>
+</ul>
+<p>予約一覧から特定の予約を選択し、その予約に対して変更やキャンセルといったアクションを行います。</p>
+<p>タスク指向UIが「動詞 → 名詞」の順序で操作を行うのに対し、OOUIでは「名詞 → 動詞」の順序で操作を行います。</p>
+<p>普段利用しているファイル管理アプリケーションなどはわかりやすい例です。</p>
+<p>ファイルを削除するときに、まずファイル削除機能を起動して削除対象のファイルを探すことはあまりありません。ファイルを選択した上で、そのファイルに対して削除という操作を行います。</p>
+<h2 id="oouiの原則">OOUIの原則</h2>
+<p>著者の上野学氏による<a href="https://www.sociomedia.co.jp/10241">Intro to OOUI</a>というブログでは、OOUIの原則として以下の4つが紹介されています。</p>
+<ul>
+<li>操作対象を認識でき、直接操作できることo</li>
+<li>オブジェクト自身がその性質や現在の状態を表現すること</li>
+<li>オブジェクトを選択した後にアクションを選択すること</li>
+<li>オブジェクト同士が関連し、一貫したUIを構成すること</li>
+</ul>
+<p>単純にメニューを名詞にすればよいという話ではなく、ソフトウェアの中にユーザーが認識している世界を表現し、その世界に対してユーザーが直接働きかけることができるようにする、という思想です。</p>
+<h2 id="バックエンドエンジニアから見るオブジェクト指向ui">バックエンドエンジニアから見るオブジェクト指向UI</h2>
+<p>書籍を読んでいて、ドメイン駆動設計と近しい考え方だなと感じました。</p>
+<p>以前、<a href="https://lyricrime.com/posts/application-engineer-design/">自社SaaSで働くということと「設計」の目指すところ</a>という記事で、DBテーブルを中心とした設計から、ビジネス上の概念を中心とした設計に移行することのメリットについて書きました。</p>
+<p>DDDにおいても、ユーザーから要求された機能をそのまま実装するのではなく、ドメインを理解し、そのドメインに存在する概念やルールをモデル化することが重要になります。</p>
+<p>例えば以下のような要求があったとします。</p>
+<ul>
+<li>顧客の過去の予約を確認したい</li>
+<li>前回と同じサービスを予約したい</li>
+<li>顧客ごとのキャンセル履歴を確認したい</li>
+</ul>
+<p>これらをそれぞれ独立した機能として捉えるのではなく、顧客という概念が存在し、その顧客と予約との間にはどういった関係性があるのか、ということを考えます。</p>
+<p>その結果として個別の要求を満たすことができるようになります。</p>
+<p>OOUIも同様に、要求された機能ごとに画面を用意するのではなく、ユーザーが関心を持つ概念とその関係性を整理し、操作可能なものとしてUI上に表現します。</p>
+<p>もちろん、バックエンドのドメインモデルとUI上のオブジェクトが必ずしも1対1で対応するわけではありません。</p>
+<p>バックエンドではビジネスルールやデータの整合性を保証することが重要ですが、UIにおいてはユーザーがどのように対象を認識し、どのように操作するのかが重要になります。</p>
+<p>ただ、同じドメインを対象として設計を行っているという点では共通しています。</p>
+<p>バックエンド、フロントエンド、UIデザインはそれぞれ異なる領域として学ぶことが多いですが、そもそも何をモデル化しようとしているのか、という観点ではもっと共通の認識を持って設計してもよいのではないかと思いました。そもそも現状だと職務領域として分断されており、それが業務系SaaSの開発において使いづらさや設計の歪みにつながるのではないかと考えており、エンジニアはUIデザインへの理解を、デザイナーはソフトウェアエンジニアリングへの理解が必要なんじゃないかと思います。</p>
+<h2 id="道具としてのソフトウェア">道具としてのソフトウェア</h2>
+<p>個人的に面白いと思ったのは、UIの具体的な設計手法だけでなく、そもそも道具とは何か、というところまで話が展開されている点です。</p>
+<p>例えば、りんごの皮をむくための専用の道具と果物ナイフを比較します。</p>
+<p>りんごの皮をむくというタスクに限定すれば、専用の道具を使ったほうが簡単に、効率的に皮をむくことができるかもしれません。</p>
+<p>一方で、果物ナイフであれば皮をむく以外にも様々な用途に利用することができます。利用する人がどのように使うのかを考え、作り手が想定していなかった用途に利用することもできます。</p>
+<p>ソフトウェアでいうと、Excelやスプレッドシートがわかりやすい例だと思います。</p>
+<p>様々な業務に特化したSaaSが存在する中で、依然としてスプレッドシートが多くの業務で利用されています。</p>
+<p>もちろん、コストや導入の容易さ、既存業務との兼ね合いなど様々な理由があると思いますが、道具としての抽象度の高さもその理由の一つではないでしょうか。</p>
+<p>ユーザーはスプレッドシート上のセルや数式を自由に組み合わせることで、自分の業務に合わせた使い方をすることができます。</p>
+<p>一方で、自社SaaSの開発ではユーザーからの要望に応じて機能を追加していくことが多くなります。</p>
+<p>ユーザーごとの細かな要望に対応していくことで便利になる部分もあるものの、その過程でソフトウェア側がユーザーの行動を規定しすぎてしまう可能性もあります。</p>
+<p>ユーザーがやりたいことを代わりにやってくれることと、ユーザーがやりたいことを自由にできることは、少し違うように思います。</p>
+<p>どちらが良いというわけではなく、ソフトウェアによってどちらを実現したいのかを考える必要がありそうです。</p>
+<h2 id="-aiによってソフトウェアを作るコストが下がること">## AIによってソフトウェアを作るコストが下がること</h2>
+<p>以前、<a href="https://lyricrime.com/posts/software-verification/">AI時代に重要になるのは、作る力ではなく「検証」する力</a>という記事を書きました。</p>
+<p>生成AIによってソフトウェアを作るコストは下がっていく一方で、良いソフトウェアを作ることが簡単になるわけではない、という話です。</p>
+<p>今回OOUIについて学んでいて、UI設計においても同様のことが言えるなと思いました。</p>
+<p>従来、ユーザーから複数の機能要望があった場合、個別に実装するとコストが高くなるため、共通化できる部分やより抽象的な概念に落とし込める部分がないかを考える動機がありました。</p>
+<p>生成AIの活用によって、個別の機能を実装するコストが十分に下がると、わざわざ抽象化を行わず、要求された機能をそのまま実装することが増える可能性があります。</p>
+<p>実装する側からすると、そのほうが簡単です。</p>
+<p>ただし、画面を一つ追加するコストが下がったとしても、ユーザーがその画面の存在を認識し、使い方を理解するコストが下がるわけではありません。</p>
+<p><strong>ソフトウェアを作るコストが下がることと、ソフトウェアを使うコストが下がることは別の話です。</strong></p>
+<p>新しい機能を追加するたびに新しいメニューや画面を追加するのではなく、既存のオブジェクトに対する操作として表現できないか、そもそも新しい機能として提供する必要があるのかを考えることが重要になります。</p>
+<p>これまでも考えるべきだった内容ではありますが、生成AIによって開発速度が上がるのであれば、より意識的に取り組む必要があるのではないでしょうか。</p>
+<h3 id="設計の考え方をagent-skillsにする">設計の考え方をAgent Skillsにする</h3>
+<p>この記事を書くにあたって関連する記事を調べていたところ、面白い取り組みがありました。</p>
+<p><a href="https://zenn.dev/emuni/articles/ooui-agent-skill">オブジェクト指向UIデザインをAgent Skillにして、Claudeが作るUIはどう変わるかの検証</a></p>
+<p>OOUIの原則をAgent Skillとしてまとめ、Claude Codeに与えた場合と与えなかった場合で生成されるUIを比較しています。</p>
+<p>この検証では、同じ機能要件を与えた場合でも、設計原則を与えることによって生成されるUIの構造に違いが生まれています。</p>
+<p>もちろん、これだけでOOUIの原則を渡せば常に優れたUIが生成されるというわけではありません。</p>
+<p>ただ、これまでは個人の設計能力に依存していたものを言語化することで、AIエージェントの設計やレビューの能力に反映できる、という点で面白い取り組みだと思います。</p>
+<p>例えば、以下のような観点をUI設計時やレビュー時に利用することが考えられます。</p>
+<ul>
+<li>ユーザーが関心を持つオブジェクトは何か</li>
+<li>オブジェクトの現在の状態がユーザーから認識できるか</li>
+<li>オブジェクトを選択した上で操作を選択できるか</li>
+<li>既存のオブジェクトに対する操作を、独立した画面として実装していないか</li>
+<li>ソフトウェア側が不要に操作の順序を規定していないか</li>
+</ul>
+<p>単にAIに使いやすいUIを作ってほしいと依頼するよりも、具体的な設計の方針と評価基準を与えられるようになります。</p>
+<p>また、設計原則を与えるだけでなく、実際のユーザーがどのように利用するのかを観察し、評価していく必要もあります。</p>
+<h2 id="ai時代のユーザーインターフェース">AI時代のユーザーインターフェース</h2>
+<p>ここまでは生成AIを利用してソフトウェアを作る側の話でしたが、生成AIを組み込んだソフトウェアのUIについてもOOUIの観点から考えてみます。</p>
+<h3 id="チャットuiは使いやすいのか">チャットUIは使いやすいのか</h3>
+<p>生成AIの登場によって、自然言語でソフトウェアを操作する機会が増えています。</p>
+<p>今後はGUIが不要になり、自然言語での操作に置き換わっていくという意見もあります。</p>
+<p>ただ、ソフトウェアを操作する手段として自然言語を考えると、必ずしも使いやすいとは限らないと思っています。</p>
+<p>例えば、ドキュメントの名前を変更するだけであれば、対象となるドキュメントを選択して名前を変更したほうが簡単です。</p>
+<p>チャットUIの場合は、どのドキュメントを対象とするのか、どういった操作を行いたいのかを言語化し、AIに伝える必要があります。</p>
+<p>また、以下のような課題もあります。</p>
+<ul>
+<li>そもそも何ができるのかわかりづらい</li>
+<li>操作対象の現在の状態が見えづらい</li>
+<li>AIが何を操作したのかを把握する必要がある</li>
+<li>期待していた結果と異なる場合に修正の指示が必要になる</li>
+</ul>
+<p>もちろん、複数のドキュメントから特定の情報を抽出したり、内容に応じて分類したりする場合は、自然言語で目的を伝えてAIに任せるほうが便利です。</p>
+<p>特に、実現したいことは決まっているが、どういう操作を行えば実現できるのかわからない場合にはAIが有効になります。</p>
+<p>一方で、ユーザーが対象と操作方法を理解している場合は、直接操作できたほうが簡単なケースも多いと思います。</p>
+<h3 id="aiに委任することと自分で操作すること">AIに委任することと、自分で操作すること</h3>
+<p>UIについて考える際に、ユーザーが事前に何をしたいのかわかっていることを前提にしすぎてはいけないのではないかと思いました。</p>
+<p>例えば、カレンダーを開く際に、何か特定の予定を変更しようと思って開くこともあれば、単純に今週の予定を眺めるために開くこともあります。</p>
+<p>予定を眺めている中で、空き時間に何か予定を入れようと考えたり、別の日の予定を変更しようと思ったりします。</p>
+<p>最初から目的が明確に存在するのではなく、オブジェクトを認識することで初めて目的が生まれる場合があるわけです。</p>
+<p>自然言語による指示は、ユーザーが何らかの意図を持っていることを前提としやすいですが、GUIではユーザーが対象を眺めながら何をするのかを考えることができます。</p>
+<p>AIに何かをしてもらうことと、ソフトウェア上で自分自身が考えながら何かをすることの違いは、このあたりにもあるように思います。</p>
+<h3 id="aiとguiを組み合わせる">AIとGUIを組み合わせる</h3>
+<p>個人的には、AIによってGUIがなくなるというよりは、OOUIにおけるオブジェクトに対する操作の一つとしてAIが組み込まれていくのではないかと思っています。</p>
+<p>例えばドキュメントエディタであれば、文章を選択した上で以下のような操作が可能になります。</p>
+<ul>
+<li>選択した文章を要約する</li>
+<li>選択した文章を翻訳する</li>
+<li>選択した文章の表現を改善する</li>
+<li>選択した文章に対して自由な指示を与える</li>
+</ul>
+<p>ユーザーは操作対象をAIに説明する必要がなく、UI上で選択したオブジェクトそのものがAIに対するコンテキストになります。</p>
+<p>AIによって変更された結果も、同じオブジェクトを通して確認、修正することができます。</p>
+<p>AIをソフトウェアとは独立した何でもできるチャットボットとして用意するのではなく、ソフトウェア上に存在するオブジェクトに対してより柔軟な操作を行うための手段として提供する形です。</p>
+<p>また、MCP AppsのようにAIとの対話の中で操作可能なUIを表示する仕組みも登場しています。</p>
+<p>AIが適切な操作対象を見つけてユーザーに提示し、ユーザーは提示されたオブジェクトを直接操作する、といった使い方も増えていきそうです。</p>
+<p>2023年にJakob Nielsen氏が公開した<a href="https://www.nngroup.com/articles/ai-paradigm/">AI: First New UI Paradigm in 60 Years</a>という記事においても、AIによる目的ベースのインタラクションと、従来のGUIを組み合わせたインターフェースが今後も残ることが予想されています。</p>
+<p>人間が直接操作することと、AIに操作を委任することをどのように組み合わせるのか、という点が今後のUI設計において重要になっていくのかもしれません。</p>
+<h2 id="ai時代だからこそ設計の原理原則を学ぶ">AI時代だからこそ設計の原理原則を学ぶ</h2>
+<p>以前の<a href="https://lyricrime.com/posts/ai-input-tool/">AI時代のインプットの重要性と雑感</a>という記事でも書きましたが、生成AIを活用してより良いものを作るためには、自身が持っている知識の質を高めていく必要があると考えています。</p>
+<p>最近はAIエージェントの設計手法や開発環境、開発プロセスなど、生成AIの活用そのものに関する情報がかなり増えています。</p>
+<p>もちろんこれらの知識も重要ですが、結局のところ我々が作っているのはソフトウェアであって、ユーザーに価値を提供することが目的である点は変わりません。</p>
+<p>アプリケーションの設計、データベース、ネットワーク、UIデザインなど、これまでソフトウェア開発において蓄積されてきた知識が不要になるわけではなく、むしろ一人のエンジニアが作成できるものの範囲が広がったことで、より幅広い知識が必要になってきていると思います。</p>
+<p>UIデザインに関しても、なんとなく使いやすいUI、使いづらいUIを判断するのではなく、なぜ使いやすいのか、なぜ使いづらいのかを説明できるようになることが重要です。</p>
+<p>設計の方針を言語化できれば、AIにより良い設計を依頼することにも、生成されたものを検証することにも活用できます。</p>
+<p>特に今回のような普遍的な設計の考え方に関する書籍は、生成AIによって開発手法が大きく変わっている今だからこそ、読む価値があるなと感じました。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>今回は『オブジェクト指向UIデザイン』を読んで考えたことをまとめました。</p>
+<p>もともとはUIを設計するための知識を獲得する目的で読み始めた書籍ですが、ソフトウェアを道具としてどのように捉えるのか、人間とソフトウェアの関係性はどうあるべきなのか、といったことを考えるきっかけにもなりました。</p>
+<p>生成AIによってソフトウェアを作ることも、ソフトウェアを操作することも大きく変わりつつあります。
+特に直近ではA2UIなどの新しい思想のプロトコルなども注目されるようになり、ソフトウェアのあり方自体も大きな変化のタイミングにあります。</p>
+<p>こういった変化の大きいタイミングだからこそ、新しい技術を追うだけではなく、これまでどのような課題があり、どういった思想のもとで現在のソフトウェアが設計されてきたのかを学んでいきたいです。</p>
+<h2 id="参考">参考</h2>
+<ul>
+<li>オブジェクト指向UIデザイン ― 使いやすいソフトウェアの原理</li>
+<li><a href="https://www.sociomedia.co.jp/10241">Intro to OOUI | ソシオメディア</a></li>
+<li><a href="https://zenn.dev/emuni/articles/ooui-agent-skill">オブジェクト指向UIデザインをAgent Skillにして、Claudeが作るUIはどう変わるかの検証</a></li>
+<li><a href="https://www.nngroup.com/articles/ai-paradigm/">AI: First New UI Paradigm in 60 Years | Nielsen Norman Group</a></li>
+</ul></div></div><div class="footer"><div class="copyright">©︎ 2024 taisei miyaji</div><div class="icons"><span class="github"><a href="https://github.com/taiseimiyaji" target="_blank" rel="noopener"><img src="/github-mark/github-mark-white.png" width="100%" height="100%" alt="github"/></a></span></div></div></main></body></html>
