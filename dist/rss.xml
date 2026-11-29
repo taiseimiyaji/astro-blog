@@ -2,7 +2,13 @@
 
 以前、[AI時代の開発環境の見直し](https://lyricrime.com/posts/software-dev-env/)という記事で、AIが実装と検証を進められる環境をクラウド上に用意したい、という話を書いた。
 
-手元のPCで複数のworktreeを管理し、必要なアプリやDBを起動して、MRごとの確認を進める。この部分を基盤へ移せれば、ローカルのメモリや共有CIの待ち時...</description><pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate><category>ai</category></item><item><title>AI時代の開発環境の見直し</title><link>https://www.lyricrime.com/posts/software-dev-env/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/software-dev-env/</guid><description>## はじめに
+手元のPCで複数のworktreeを管理し、必要なアプリやDBを起動して、MRごとの確認を進める。この部分を基盤へ移せれば、ローカルのメモリや共有CIの待ち時...</description><pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate><category>ai</category></item><item><title>「オブジェクト指向UIデザイン」を今読んで考えたこと</title><link>https://www.lyricrime.com/posts/ooui-book/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/ooui-book/</guid><description>## はじめに
+
+最近、『オブジェクト指向UIデザイン ― 使いやすいソフトウェアの原理』という書籍を読んでいます。
+
+普段はバックエンドを中心にソフトウェア開発を行っていますが、ある程度UI実装も元々担当していて、ReactやVueも触っていましたが、生成AIの活用によってよりフロントエンドも含めて一人で作成できるようになってきました。
+
+一方で、UIを実装すること自体は容易になったものの、生成...</description><pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate><category>UI</category></item><item><title>AI時代の開発環境の見直し</title><link>https://www.lyricrime.com/posts/software-dev-env/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/software-dev-env/</guid><description>## はじめに
 
 AIに並列で開発を任せるようになって、先に音を上げたのは自分ではなく、手元のPCと共有CIのほうだった。
 
