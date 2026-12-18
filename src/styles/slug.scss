@@ -1,6 +1,10 @@
 @import "/src/components/app.scss";
 
 .content {
+    .post img[width][height] {
+        height: auto;
+    }
+
     a {
         text-decoration: underline;
     }
