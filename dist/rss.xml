@@ -1,4 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Lyricrime.com</title><description>技術本駆動系WEBエンジニアの備忘録 気になっている技術をキャッチアップするために記事にしたりしています。あくまで個人的な感想を含んだ備忘録です。</description><link>https://www.lyricrime.com/</link><language>ja</language><item><title>pstackから見るAI開発における検証と環境</title><link>https://www.lyricrime.com/posts/ai-pstack/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/ai-pstack/</guid><description>## はじめに
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Lyricrime.com</title><description>技術本駆動系WEBエンジニアの備忘録 気になっている技術をキャッチアップするために記事にしたりしています。あくまで個人的な感想を含んだ備忘録です。</description><link>https://www.lyricrime.com/</link><language>ja</language><item><title>ソフトウェア開発は、工芸から工業へ</title><link>https://www.lyricrime.com/posts/software-art-to-industry/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/software-art-to-industry/</guid><description>## 生成AI時代に問い直す品質とエンジニアリング
+
+生成AIによってソフトウェア開発の在り方が大きく変わりつつある。
+
+コーディングエージェントの能力は向上し、人間が直接コードを書く必要性は徐々に低下している。コードを書く速度が向上した結果、コードレビューがボトルネックになるという話も、もはや目新しいものではない。
+
+しかし、これだけ生成AIが普及した現在においても、人間によるコードレビューを当...</description><pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate><category>ai</category><category>エンジニアリング</category><category>ソフトウェア開発</category></item><item><title>pstackから見るAI開発における検証と環境</title><link>https://www.lyricrime.com/posts/ai-pstack/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/ai-pstack/</guid><description>## はじめに
 
 以前、[AI時代の開発環境の見直し](https://lyricrime.com/posts/software-dev-env/)という記事で、AIが実装と検証を進められる環境をクラウド上に用意したい、という話を書いた。
 
