@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="title desc">
+<title id="title">操作した時点で何がわかるか</title>
+<desc id="desc">予約詳細では対象が決まり、人数の＋ボタンを押すと変更量も決まる</desc>
+<rect width="720" height="400" rx="20" fill="#111827"/>
+<g font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">
+<text x="360" y="55" font-size="36" fill="#f3f4f6">操作した時点で何がわかるか</text>
+<text x="158" y="112" font-size="28" fill="#a5b4fc">操作の起点</text>
+<text x="410" y="112" font-size="28" fill="#a5b4fc">対象の予約</text>
+<text x="600" y="112" font-size="28" fill="#a5b4fc">変更内容</text>
+<text x="158" y="180" font-size="28" fill="#f3f4f6">チャット</text>
+<rect x="318" y="138" width="184" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="410" y="180" font-size="28" fill="#f3f4f6">特定が必要</text>
+<rect x="512" y="138" width="180" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="602" y="180" font-size="28" fill="#f3f4f6">解釈が必要</text>
+<text x="158" y="264" font-size="28" fill="#f3f4f6">予約詳細で対話</text>
+<rect x="318" y="222" width="184" height="64" rx="14" fill="#3730a3" stroke="#6b7280"/>
+<text x="410" y="264" font-size="28" fill="#f3f4f6">選択済み</text>
+<rect x="512" y="222" width="180" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="602" y="264" font-size="28" fill="#f3f4f6">解釈が必要</text>
+<text x="158" y="348" font-size="28" fill="#f3f4f6">詳細で＋を押す</text>
+<rect x="318" y="306" width="184" height="64" rx="14" fill="#3730a3" stroke="#6b7280"/>
+<text x="410" y="348" font-size="28" fill="#f3f4f6">選択済み</text>
+<rect x="512" y="306" width="180" height="64" rx="14" fill="#3730a3" stroke="#6b7280"/>
+<text x="602" y="348" font-size="28" fill="#f3f4f6">1人増やす</text>
+</g>
+</svg>

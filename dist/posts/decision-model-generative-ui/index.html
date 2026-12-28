@@ -1,0 +1,1033 @@
+<!DOCTYPE html><html lang="ja"><head><title>AIに生成させないという設計 ― Decision ModelとGenerative UI</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="## はじめに
+
+先日、[「オブジェクト指向UIデザイン」を今読んで考えたこと](https://lyricrime.com/posts/ooui-book/)という記事を書きました。
+その中で、AIがユーザーの操作したいオブジェクトを探し"><style>html{color:#f6f7f9;background-color:#23272f;font-size:16px}.header{color:#f6f7f9;border-bottom:.5px solid;justify-content:space-around}.header-link div{color:#f6f7f9}.header-link{border-color:#f6f7f9;justify-content:space-around;width:94vw;max-width:70rem;margin:0 auto;padding:.5rem;font-size:1.5rem;display:flex}.header .title{text-align:center;border-bottom:.5px solid;padding:2rem;font-size:2.5rem;font-weight:700}.card{box-sizing:border-box;color:#f6f7f9;background-color:#23272f;border:1px solid #f6f7f9;border-radius:1rem;flex-direction:column;gap:1rem;padding:2rem;display:flex}.card .title{overflow:inherit;font-size:large}.card:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.card-list{flex-direction:column;gap:1rem;display:flex}code{font-size:1rem}:root{--accent:124, 58, 237;--accent-gradient:linear-gradient(45deg, rgb(var(--accent)), #da62c4 30%, white 60%)}html{font-family:system-ui,sans-serif}code{font-family:Menlo,Monaco,Lucida Console,Liberation Mono,DejaVu Sans Mono,Bitstream Vera Sans Mono,Courier New,monospace}.content{width:94vw;max-width:70rem;margin:0 auto;padding:2rem 0}.content .post{overflow-wrap:normal;overflow:hidden}.content p,.content ul li,.content ol li{line-height:1.7}a{color:#f6f7f9;text-decoration:none}img{width:100%}*,:before,:after{box-sizing:border-box}.card-container{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:1rem;padding:1rem;display:grid}.sns-button{color:#fff;text-align:center;cursor:pointer;background-color:#23272f;border:1px solid #fff;border-radius:.5rem;justify-content:center;align-items:center;width:100%;max-width:100%;margin:0;padding:1rem;font-size:1.25rem;transition:background-color .3s,box-shadow .3s;display:flex;box-shadow:0 4px 6px #0000001a}.sns-button:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.sns-button svg{stroke:currentColor;fill:currentColor;stroke-width:0;width:1.5em;height:1.5em;margin-right:.5rem}pre.astro-code.github-dark{border-radius:.2rem;padding:1rem;overflow-x:auto;background-color:#2d333b!important}.footer{border-top:1px solid #f6f7f9;align-items:center;max-height:2rem;padding:1rem;display:flex}.footer .copyright{order:1}.footer .icons{order:2;width:2rem;height:2rem;margin-left:auto}
+html{color:#f6f7f9;background-color:#23272f;font-size:16px}.header{color:#f6f7f9;border-bottom:.5px solid;justify-content:space-around}.header-link div{color:#f6f7f9}.header-link{border-color:#f6f7f9;justify-content:space-around;width:94vw;max-width:70rem;margin:0 auto;padding:.5rem;font-size:1.5rem;display:flex}.header .title{text-align:center;border-bottom:.5px solid;padding:2rem;font-size:2.5rem;font-weight:700}.footer{border-top:1px solid #f6f7f9;align-items:center;max-height:2rem;padding:1rem;display:flex}.footer .copyright{order:1}.footer .icons{order:2;width:2rem;height:2rem;margin-left:auto}.card{box-sizing:border-box;color:#f6f7f9;background-color:#23272f;border:1px solid #f6f7f9;border-radius:1rem;flex-direction:column;gap:1rem;padding:2rem;display:flex}.card .title{overflow:inherit;font-size:large}.card:hover{color:#fff;background-color:#2d3748;box-shadow:0 6px 8px #00000026}.card-list{flex-direction:column;gap:1rem;display:flex}.content .post img[width][height]{height:auto}.content a{text-decoration:underline}.content table{border-collapse:collapse;width:100%;margin:2rem 0}.content table th,.content table td{text-align:left;border:1px solid #f6f7f9;padding:.5rem}.content table th{color:#f6f7f9;background-color:#f6f7f933;font-weight:700}.content table tr:nth-child(odd){background-color:#f6f7f91a}.content table tr:nth-child(2n){background-color:#f6f7f90d}.content blockquote{color:#f6f7f9;overflow-wrap:break-word;background-color:#f6f7f91a;border-left:4px solid #f6f7f9;margin:1rem 0;padding:1rem;font-style:italic}.content blockquote p{margin:0}.content h2{color:#f6f7f9;border-bottom:2px solid #f6f7f9;margin:2rem 0 1rem;padding-bottom:.5rem;font-size:1.5rem;font-weight:700}
+</style></head><!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-ZBD90YGZ4N"></script><script type="module">window.dataLayer=window.dataLayer||[];function e(){dataLayer.push(arguments)}e(`js`,new Date),e(`config`,`G-ZBD90YGZ4N`);</script><body><main><div class="header"><div class="title"><a href="/">Lyricrime.com</a></div><div class="header-link"><a href="/"><div>Blog</div></a><a href="/note"><div>Note</div></a><a href="/profile"><div>Profile</div></a></div></div><div class="content"><div class="date">2026/12/28</div><h1>AIに生成させないという設計 ― Decision ModelとGenerative UI</h1><div class="post"><h2 id="はじめに">はじめに</h2>
+<p>先日、<a href="https://lyricrime.com/posts/ooui-book/">「オブジェクト指向UIデザイン」を今読んで考えたこと</a>という記事を書きました。
+その中で、AIがユーザーの操作したいオブジェクトを探してきて、ユーザーがそのオブジェクトをGUI上で直接操作するといった使い方について少し触れました。</p>
+<p>例えば飲食店の予約をしていて、人数を変更したい場合に、予約したお店の名前を忘れてしまっているとします。
+「来週の金曜日に渋谷で予約しているお店ってどこだっけ」というのはAIに聞きたいですが、目の前に予約の詳細が表示されていて、人数の横にプラスボタンがあれば、わざわざ「参加者が1人増えたので人数を変更してください」と入力することはあまりないと思います。</p>
+<p>では、このときに表示する予約の詳細画面は誰が作るのでしょうか。</p>
+<p>前回の記事の最後で少し触れたA2UIについて調べている中で、Google Developers Blogで以下の記事が公開されていました。</p>
+<ul>
+<li>Using decision models with A2UI</li>
+</ul>
+<p>「AIにどうUIを生成させるか」を調べていたはずが、そこで紹介されていたのは「LLMにUIを生成させる処理をいかに減らすか」という話で、個人的に非常に面白いと感じました。</p>
+<p>この記事では、前半でGenerative UI（A2UI）やDecision Modelの仕組みを整理し、後半ではそれらを踏まえて「そもそもどこまでAIに任せるべきか」をUI設計とソフトウェア設計の観点から考えてみます。</p>
+<hr>
+<h2 id="generative-uiとa2uiの現在地">Generative UIとA2UIの現在地</h2>
+<p>生成AIを利用してUIを作るというと、Claude CodeやCodexなどにReactのコンポーネントを実装してもらうことをイメージする人も多いと思います。
+今回取り上げるのは、ユーザーがソフトウェアを利用しているタイミングで、やり取りの内容に応じて表示するUIを動的に組み立てるという話です。</p>
+<h3 id="チャットの中に何を表示するか">チャットの中に何を表示するか</h3>
+<p>先ほどの予約の例でいうと、お店の名前を聞いたときに、お店の名前だけ返ってくれば目的は達成できます。
+ただ、お店の名前を見て「あ、そういえばこのお店はコースで予約していたけど、まだ人数変更できるんだっけ」と思うかもしれません。
+このときに、予約日時や人数、コース、変更期限などが表示されていて、そこから予約を変更できると便利です。</p>
+<p>一方で、「来週予約しているお店を全部教えてほしい」と言われたときに、それぞれの予約の変更フォームがずらっと表示されても使いづらいので、まずは一覧で見たいはずです。</p>
+<p>このように、やり取りの内容に応じて一覧や詳細、フォームなどを表示する方法にもいくつかあります。
+例えばVercel AI SDKのGenerative User Interfacesでは、LLMが呼び出したツールの実行結果をReactのコンポーネントに渡して表示する方法が紹介されています。</p>
+<p>予約の例でかなり簡略化して書くと、以下のようなイメージです。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="tsx"><code><span class="line"><span style="color:#6A737D">// ツールの実行が完了して、結果が取得できた後の表示部分</span></span>
+<span class="line"><span style="color:#F97583">switch</span><span style="color:#E1E4E8"> (part.type) {</span></span>
+<span class="line"><span style="color:#F97583">  case</span><span style="color:#9ECBFF"> "tool-searchReservations"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">      &#x3C;</span><span style="color:#79B8FF">ReservationList</span><span style="color:#B392F0"> reservations</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{part.output} /></span></span>
+<span class="line"><span style="color:#E1E4E8">    )</span></span>
+<span class="line"><span style="color:#F97583">  case</span><span style="color:#9ECBFF"> "tool-getReservation"</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#F97583">    return</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">      &#x3C;</span><span style="color:#79B8FF">ReservationDetail</span><span style="color:#B392F0"> reservation</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{part.output} /></span></span>
+<span class="line"><span style="color:#E1E4E8">    )</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>こうして見ると、Reactで普段書いている条件分岐とあまり変わりません。
+どのツールを呼び出すかによって表示されるUIは変わりますが、予約の詳細をどう表示するかは開発者があらかじめ実装しています。
+ここからもう少しAIに任せる範囲を広げて、詳細画面にどの項目をどのような順番で並べるかまで実行時に組み立てることも考えられます。</p>
+<h3 id="どこまでuiを生成するのか">どこまでUIを生成するのか</h3>
+<p>Generative UIといっても、どこまでAIに生成させるかによって実装方法は異なります。
+例えば、以下のようなパターンが考えられます。</p>
+<ul>
+<li>HTMLやCSS、JavaScriptなどのコード自体を生成する</li>
+<li>あらかじめ定義されたコンポーネントを利用して画面を構成する</li>
+<li>あらかじめ定義された画面の中から適切な画面を選択する</li>
+<li>既存の画面に対して表示するデータのみを生成する</li>
+</ul>
+<p>自由にコードを生成できれば、開発者が事前に想定していなかったようなUIを作ることもできます。
+一方で、生成されたコードをどのような環境で実行するのか、既存のデザインシステムとの整合性をどう担保するのか、セキュリティやアクセシビリティをどう担保するのかといった課題もあります。</p>
+<p>業務系のアプリケーションであれば、既に利用しているUIコンポーネントやデザインシステムが存在していることも多いはずです。
+そういったコンポーネントをAIからも利用できるようにするための仕組みの一つがA2UIです。</p>
+<h3 id="a2uiとはuiの構造とデータを分ける">A2UIとは：UIの構造とデータを分ける</h3>
+<p>A2UI（Agent to User Interface）は、エージェントが表示したいUIをアプリケーションに伝えるためのプロトコルです。2026年11月に最初の安定版となる1.0が公開されました。</p>
+<p>例えば、エージェント側から「テキストとボタンを縦に並べ、テキストには予約の人数を表示する」という情報を送ります。
+クライアント側では受け取った情報をもとに、自分たちが用意したコンポーネントを利用して画面を描画します。</p>
+<p><img alt="AgentがJSONで伝えた構造とデータを、Rendererが登録済みの部品で表示する" loading="lazy" decoding="async" width="720" height="400" src="/_astro/001.Bj6Jw8Fx_ZWXxu1.svg" srcset=""></p>
+<p>A2UIでは表示領域をSurfaceと呼びます。
+Surfaceを作成し、コンポーネントを配置し、表示するデータを更新するためのメッセージがそれぞれ定義されています。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>メッセージ</th><th>役割</th></tr></thead><tbody><tr><td><code>createSurface</code></td><td>表示領域を作成する</td></tr><tr><td><code>updateComponents</code></td><td>コンポーネントの構成を更新する</td></tr><tr><td><code>updateDataModel</code></td><td>表示するデータを更新する</td></tr><tr><td><code>deleteSurface</code></td><td>表示領域を削除する</td></tr></tbody></table>
+<p>例えば、既に予約の詳細を表示するSurfaceがあり、そこに表示する予約データを更新する場合は以下のようになります（A2UI 1.0の仕様をもとにした説明用の例です）。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "version"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"1.0"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "updateDataModel"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">    "surfaceId"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"reservation-detail"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "path"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/reservation"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">    "value"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">      "id"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"R-123"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "guestCount"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">3</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>ここで更新しているのは画面側のデータであり、これを送信したことで飲食店の予約が3人に変更されるわけではありません。画面上のボタン押下などのユーザー操作は、イベントとしてAgent側（あるいはバックエンドAPI）へ送り返され、実際の更新処理が行われます。</p>
+<p>UIの構造とデータを分けて管理するという考え方自体は、普段フロントエンドを実装している人にとっては馴染みのあるものです。
+また、A2UI 1.0では初期のコンポーネント構成やデータを<code>createSurface</code>に含められるようになったり、AgentとRenderer間で双方向に関数を呼び出せるようになったりしています（参考：A2UI v1.0 Evolution Guide）。</p>
+<p>WebであればReact、iOSであればSwiftUIでそれぞれのアプリケーションのデザインに合わせて表示できますし、そもそもこのJSONはLLMではなくプログラムから作ってもよいわけです。</p>
+<h3 id="generative-uiに関連する技術">Generative UIに関連する技術</h3>
+<p>このあたりを調べると似たような名前のものが色々出てきたので、今回の話に関連する範囲で整理しておきます。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>名称</th><th>何に利用するか</th></tr></thead><tbody><tr><td>A2UI</td><td>表示するコンポーネントやデータ、操作を表現する</td></tr><tr><td>AG-UI</td><td>エージェントとフロントエンド間でイベントや状態をやり取りする</td></tr><tr><td>MCP Apps</td><td>MCPサーバーが提供するWebアプリケーションを対応するホスト内に表示する</td></tr><tr><td>A2A</td><td>エージェント間でタスクやその結果をやり取りする</td></tr></tbody></table>
+<p>例えばAG-UIでA2UIのメッセージをやり取りすることもできますし、MCP Appsの中にA2UIのRendererを組み込むこともできます。
+MCP AppsではHTMLやJavaScriptを含むWebアプリケーションをサンドボックス化されたiframe内で実行できます。一方、A2UIではクライアント側に登録されているコンポーネントを利用して描画するため、実際に実行されるコードを誰が管理するのかという点でも違いがあります。</p>
+<p>これらをアプリケーションで利用するための代表的なライブラリは以下のとおりです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>ライブラリ</th><th>パッケージ</th></tr></thead><tbody><tr><td>A2UI React Renderer</td><td><code>@a2ui/react</code></td></tr><tr><td>A2UI Agent SDK</td><td><code>@a2ui/agent</code></td></tr><tr><td>A2UI Python Agent SDK</td><td><code>a2ui-agent-sdk</code></td></tr><tr><td>CopilotKit</td><td><code>@copilotkit/react-core</code></td></tr><tr><td>Vercel AI SDK</td><td><code>ai</code>、<code>@ai-sdk/react</code></td></tr><tr><td>AG-UI</td><td><code>@ag-ui/client</code></td></tr></tbody></table>
+<p>CopilotKitでは自分たちで実装したReactコンポーネントを登録し、A2UIを利用して表示できます。
+A2UIのようなプロトコルを利用せずに、先ほど紹介したVercel AI SDKのようにツールの実行結果とReactコンポーネントを直接紐付ける方法もあります。どこまで共通化したいのか、どういったクライアントから利用するのかによって選択する技術も変わってきます。</p>
+<h3 id="a2ui-express">A2UI Express</h3>
+<p>先ほどはデータの更新だけでしたが、画面全体のコンポーネントの定義や親子関係、データとの紐付けまでJSONで書いていくとそれなりの量になります。
+そこで、LLMがもう少し簡潔にUIを記述できるようにしたものがA2UI Expressです。</p>
+<p>LLMがExpressというDSLでUIを記述すると、Agent SDKがそれを解析してA2UIのメッセージに変換します。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>LLM</span></span>
+<span class="line"><span>  ↓</span></span>
+<span class="line"><span>A2UI Express</span></span>
+<span class="line"><span>  ↓</span></span>
+<span class="line"><span>Agent SDKによる解析・検証</span></span>
+<span class="line"><span>  ↓</span></span>
+<span class="line"><span>A2UI JSON</span></span>
+<span class="line"><span>  ↓</span></span>
+<span class="line"><span>Renderer</span></span></code></pre>
+<p>クライアントが受け取るのは先ほどと同じA2UIのメッセージです。
+ただ、いくら簡潔に記述できるようになったとしても、予約の詳細を表示するたびに毎回LLMがテキストとボタンの配置を記述していると考えると、「そもそもそこは毎回同じでいいのではないか」という疑問が湧いてきます。</p>
+<hr>
+<h2 id="decision-modelとは何か">Decision Modelとは何か</h2>
+<h3 id="そもそもllmはどのように文章を生成しているのか">そもそもLLMはどのように文章を生成しているのか</h3>
+<p>後続のStructured OutputやDecision Modelとの違いを整理するために、LLMが文章を生成する仕組みを最小限振り返ります（以前、<a href="https://lyricrime.com/posts/2026-basic-ai-knowledge/">AI基礎知識 技術書を読むための前提知識 モデル編</a>という記事でも少し触れました）。</p>
+<p>現在一般的に利用されている自己回帰型のLLMは、入力されたトークン列をもとに、次に出現するトークンの確率分布を計算します。
+例えば、以下のような文章が入力されたとします。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>日本の首都は</span></span></code></pre>
+<p>このときモデルの内部では、イメージとしては以下のような計算が行われます。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>次のトークンの候補</th><th>確率</th></tr></thead><tbody><tr><td>東京</td><td>95%</td></tr><tr><td>京都</td><td>2%</td></tr><tr><td>大阪</td><td>1%</td></tr><tr><td>その他</td><td>2%</td></tr></tbody></table>
+<p>※ 説明用の架空の数値です。実際のトークンの区切り方もモデルによって異なります。</p>
+<p>Transformerによって入力された情報を処理し、最終的にモデルが持っている語彙に対してlogitsと呼ばれるスコアを計算します。これをSoftmax関数によって確率分布に変換し、次のトークンを選択します。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>入力されたトークン列</span></span>
+<span class="line"><span>        ↓</span></span>
+<span class="line"><span>   Transformer</span></span>
+<span class="line"><span>        ↓</span></span>
+<span class="line"><span>   出力層（LM Head）</span></span>
+<span class="line"><span>        ↓</span></span>
+<span class="line"><span>      Logits</span></span>
+<span class="line"><span>        ↓</span></span>
+<span class="line"><span>     Softmax</span></span>
+<span class="line"><span>        ↓</span></span>
+<span class="line"><span>次のトークンの確率分布</span></span>
+<span class="line"><span>        ↓</span></span>
+<span class="line"><span>  トークンの選択</span></span></code></pre>
+<p>そして、選択したトークンをこれまでの入力に加えて、再び次のトークンを予測します。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>日本の首都は</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>日本の首都は東京</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>日本の首都は東京です</span></span>
+<span class="line"><span>    ↓</span></span>
+<span class="line"><span>日本の首都は東京です。</span></span></code></pre>
+<p>実際にはKV Cacheなどを利用して計算済みの情報を再利用しますが、基本的には直前までに生成したトークンに依存しながら、次のトークンを1つずつ生成していきます。</p>
+<p>ここで重要なのは、<strong>LLMも内部では選択肢に対する確率を計算している</strong>ということです。では、この仕組みを利用すれば、わざわざDecision Modelというものを用意しなくても同じようなことができるのではないでしょうか。</p>
+<h3 id="structured-outputでは何をしているのか">Structured Outputでは何をしているのか</h3>
+<p>例えば、ユーザーから以下のような入力があったとします。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>来週の金曜日に予約しているお店の人数を変更したい</span></span></code></pre>
+<p>この入力に対して、表示する画面を以下の中から選択したいとします。</p>
+<ul>
+<li>予約詳細画面</li>
+<li>予約変更画面</li>
+<li>予約キャンセル画面</li>
+<li>該当なし</li>
+</ul>
+<p>LLMを利用してアプリケーションを実装したことがある人であれば、Structured Outputを利用して以下のようなスキーマを定義することを考えるはずです。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> schema</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> z.</span><span style="color:#B392F0">object</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">  screen: z.</span><span style="color:#B392F0">enum</span><span style="color:#E1E4E8">([</span></span>
+<span class="line"><span style="color:#9ECBFF">    "reservation_detail"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    "reservation_edit"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    "reservation_cancel"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">    "none"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  ]),</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<p>これに対してLLMから以下のような結果を取得します。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "screen"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"reservation_edit"</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>これでアプリケーション側では型の決まった値として取り扱うことができます。</p>
+<p>では、このStructured Outputはどのように実現されているのでしょうか。
+OpenAIが公開しているIntroducing Structured Outputs in the APIでは、Structured Outputsを実現するためにConstrained Decodingという手法を利用していることが説明されています。</p>
+<blockquote>
+<p>Our approach is based on a technique known as constrained sampling or constrained decoding.
+出典：Introducing Structured Outputs in the API</p>
+</blockquote>
+<p>簡単に説明すると、JSON Schemaなどをもとに、その時点で出力可能なトークンを制限するというものです。
+例えば、以下のところまでJSONが生成されているとします。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "screen": "</span></span></code></pre>
+<p>ここから続く文字列は、先ほど定義したenumのいずれかである必要があります。そのため、定義された選択肢につながらないトークンを出力候補から除外します。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>LLMが計算した次のトークンの候補</span></span>
+<span class="line"><span>              ↓</span></span>
+<span class="line"><span>スキーマ上、出力可能な候補に制限</span></span>
+<span class="line"><span>              ↓</span></span>
+<span class="line"><span>       トークンを選択</span></span>
+<span class="line"><span>              ↓</span></span>
+<span class="line"><span>       次のトークンを予測</span></span></code></pre>
+<p>この処理を繰り返すことによって、定義したスキーマに従ったJSONを生成できます（実現方法はモデルや推論エンジンによって異なりますが、ここではOpenAIの公開例をもとにしています）。</p>
+<p>つまり、アプリケーションを実装している側から見ると「あらかじめ定義した選択肢から1つ選んでもらっている」ように見えますが、モデル側では生成可能なトークンを制限しながら文字を1トークンずつ生成しています。</p>
+<h3 id="そもそもjsonを生成する必要があるのか">そもそもJSONを生成する必要があるのか</h3>
+<p>ここで疑問に思ったのが、最終的に取得したいものが選択肢のうちの1つであるなら、そもそもJSONを生成する必要があるのかということです。</p>
+<p>例えば、先ほどの選択肢を以下のように定義します。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>A: 予約詳細画面</span></span>
+<span class="line"><span>B: 予約変更画面</span></span>
+<span class="line"><span>C: 予約キャンセル画面</span></span>
+<span class="line"><span>D: 該当なし</span></span></code></pre>
+<p>そして、LLMに以下のような入力を与えます。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>ユーザーの入力:</span></span>
+<span class="line"><span>来週の金曜日に予約しているお店の人数を変更したい</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>適切な画面を選択してください。</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>A: 予約詳細画面</span></span>
+<span class="line"><span>B: 予約変更画面</span></span>
+<span class="line"><span>C: 予約キャンセル画面</span></span>
+<span class="line"><span>D: 該当なし</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>回答:</span></span></code></pre>
+<p>A、B、C、Dがそれぞれ1トークンで表現できるモデルであれば、次のトークンの確率分布を取得した時点で、各選択肢に対するスコアを取得できます。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>選択肢</th><th>確率</th></tr></thead><tbody><tr><td>A</td><td>0.04</td></tr><tr><td>B</td><td>0.93</td></tr><tr><td>C</td><td>0.01</td></tr><tr><td>D</td><td>0.02</td></tr></tbody></table>
+<p>※ 選択肢に対応するトークンの確率を再正規化した架空の例です。</p>
+<p>この場合、モデルに文章を生成させる必要すらありません。
+実際に、Evaluating and Benchmarking the System One Model Jevという論文の3.6節では、Jevの比較対象となるQwenとGemmaに対して、この方法を利用しています。</p>
+<blockquote>
+<p>One forward pass then yields the model’s exact next-token distribution, which we restrict to the codes and renormalize
+出典：Evaluating and Benchmarking the System One Model Jev — 3.6 Open-weight reference models</p>
+</blockquote>
+<p>各選択肢に1トークンで表現できるコードを割り当て、モデルのForward Passを1回行い、次のトークンの確率分布から該当する選択肢の確率を取り出して再正規化しています。Thinkingも無効化しており、テキストの生成は行っていません。</p>
+<p>※ 本記事で引用する論文および一部のベンチマーク比較については、生成AIによる要約を利用しながら今回の内容に関連する部分を中心に理解した範囲で紹介しています。論文全体を精読したり、手元で追試したりしたものではありません。</p>
+<p>この方法を利用するためには、モデルのlogitsや必要なトークンの確率にアクセスできる必要がありますが、通常のLLMでも仕組みとしては実現可能です。
+ただし、通常のLLMの確率分布には選択肢の並び順によるバイアス（Position Bias）やプロンプト依存の偏りが出やすく、そのままでは閾値判定に使いにくいという側面もあります。では、Decision Modelは通常のLLMと何が違うのでしょうか。</p>
+<h3 id="decision-modelの仕組み">Decision Modelの仕組み</h3>
+<p>今回調べた中では、TypeSafeのJevについて比較的詳しい説明が公開されていました（TypeSafeではJevのようなモデルをSystem One Modelと呼んでいます）。</p>
+<ul>
+<li>Introducing System One Models &#x26; Jev</li>
+<li>AI primer</li>
+</ul>
+<p>Jevでは、アプリケーションの状態（State）と、それに対する複数の型付きの質問（Questions）を入力として与えます。質問の種類はPrimitivesとして以下のように定義されています（参考：TypeSafe Introduction）。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Primitive</th><th>内容</th></tr></thead><tbody><tr><td><code>Noul</code></td><td>ある命題が正しい確率を取得する</td></tr><tr><td><code>Choice</code></td><td>複数の選択肢から選択する</td></tr><tr><td><code>Score</code></td><td>定義した評価基準に従って採点する</td></tr><tr><td><code>Box</code></td><td>画像内の対象の位置を取得する</td></tr></tbody></table>
+<p>例えば予約の例であれば、以下のようなリクエストになります（実際のAPIを簡略化した説明用の例です）。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "state"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">    "message"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"来週の金曜日の予約を1人増やしたい"</span></span>
+<span class="line"><span style="color:#E1E4E8">  },</span></span>
+<span class="line"><span style="color:#79B8FF">  "questions"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">    "needs_ui"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">      "type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"noul"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "instructions"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"画面を表示する必要があるか"</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#79B8FF">    "screen"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">      "type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"choice"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "instructions"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"適切な画面はどれか"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "criteria"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">        "detail"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"予約詳細"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        "edit"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"予約変更"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">        "cancel"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"予約キャンセル"</span></span>
+<span class="line"><span style="color:#E1E4E8">      }</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#79B8FF">    "change_guest_count"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#79B8FF">      "type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"noul"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">      "instructions"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"人数の変更を希望しているか"</span></span>
+<span class="line"><span style="color:#E1E4E8">    }</span></span>
+<span class="line"><span style="color:#E1E4E8">  }</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>先ほどの入力に対して、以下のような結果が取得できるイメージです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>質問</th><th>回答</th><th>確率</th></tr></thead><tbody><tr><td>UIを表示する必要があるか</td><td>Yes</td><td>0.98</td></tr><tr><td>適切な画面</td><td>予約詳細</td><td>0.03</td></tr><tr><td>適切な画面</td><td>予約変更</td><td>0.96</td></tr><tr><td>適切な画面</td><td>予約キャンセル</td><td>0.01</td></tr><tr><td>人数の変更を希望しているか</td><td>Yes</td><td>0.99</td></tr></tbody></table>
+<p>※ 数値は説明用のものです。画面に関する3行は1つのChoiceに対する確率分布です。</p>
+<p>TypeSafeの説明によると、Jevではこれらの確率を並列に出力します。</p>
+<blockquote>
+<p>Jev outputs all probabilities in parallel instead of autoregressively generating by token.
+出典：Introducing System One Models &#x26; Jev</p>
+</blockquote>
+<p>先ほどのStructured Outputとの違いを概念的に図にすると以下のようになります。</p>
+<p><img alt="LLMはJSONの項目を順に生成し、JevはUIの要否、画面の選択、人数変更の希望に対する確率を並列に返す" loading="lazy" decoding="async" width="720" height="414" src="/_astro/002.IgNpwJJZ_ZbiYAL.svg" srcset=""></p>
+<p>LLMで複数の判断結果を1つのJSONとして生成する場合、後ろの項目を生成するためには、その前の項目が生成されている必要があります。
+ただ、そもそも「画面を表示する必要があるか」という判断と、「人数の変更を希望しているか」という判断は、必ずしも順番に処理する必要はありません。Decision Modelでは、このような複数の判断をまとめて処理できます。</p>
+<p>なお、ここで示した図は推論処理の違いを説明するために簡略化したものです。Jevの詳細なモデルアーキテクチャやパラメータ数、学習データなどは公開されていないため、内部的にどのようなネットワーク構造で実現されているのかまではわかりません。</p>
+<h3 id="モデルの学習方法とcalibration">モデルの学習方法とCalibration</h3>
+<p>個人的には、推論方法と合わせて学習方法の違いも面白いと感じました。
+TypeSafeのAI primerでは、事前学習済みの言語モデルに対するPost-trainingの手法として、以下の3つを紹介しています。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>手法</th><th>学習の目的</th></tr></thead><tbody><tr><td>RLHF（Reinforcement Learning from Human Feedback）</td><td>人間が好む回答を生成する</td></tr><tr><td>RLVR（Reinforcement Learning with Verifiable Rewards）</td><td>検証可能な正解に到達する</td></tr><tr><td>RLCD（Reinforcement Learning for Calibrated Decisions）</td><td>判断結果とその確率が実際の結果に対応するようにする</td></tr></tbody></table>
+<p>※ TypeSafeによる整理を簡略化しています。実際のLLMでは複数の学習手法が組み合わされており、すべてのモデルがこのいずれかに分類できるというわけではありません。</p>
+<p>JevではRLCDという学習手法を利用していると説明されています。ここで出てくるCalibration（較正）という考え方について、もう少し説明します。</p>
+<p>例えば、あるモデルに対して問い合わせの分類を行わせたところ、以下のような結果が返ってきたとします。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "category"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"billing"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#79B8FF">  "probability"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">0.9</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>この0.9という数値はどういう意味を持つのでしょうか。
+仮に1000件の問い合わせがあり、そのうちモデルが90%程度の確率で判断したものが100件あったとします。その100件のうち実際に90件程度が正しく分類されていれば、この確率帯に関しては適切にCalibrationされていると考えられます。
+逆に、90%の確率で判断したものが100件あり、そのうち60件しか正解していなかった場合、そのモデルは実際の正解率に対して過度に自信を持っていることになります。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>モデルが出力した確率</th><th>モデルAの正解率</th><th>モデルBの正解率</th></tr></thead><tbody><tr><td>50%</td><td>51%</td><td>45%</td></tr><tr><td>70%</td><td>69%</td><td>52%</td></tr><tr><td>90%</td><td>91%</td><td>60%</td></tr><tr><td>99%</td><td>98%</td><td>75%</td></tr></tbody></table>
+<p>※ 説明用の架空の評価結果です。</p>
+<p>モデルAのように、モデルが出力した確率と実際の正解率が近い状態を「Calibrationされている」といいます。このCalibration自体は以前から機械学習の領域で研究されているものです（参考：On Calibration of Modern Neural Networks）。</p>
+<p>LLMを利用する場合でも、以下のように<code>confidence</code>の出力を要求すること自体はできます。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="ts"><code><span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> schema</span><span style="color:#F97583"> =</span><span style="color:#E1E4E8"> z.</span><span style="color:#B392F0">object</span><span style="color:#E1E4E8">({</span></span>
+<span class="line"><span style="color:#E1E4E8">  category: z.</span><span style="color:#B392F0">string</span><span style="color:#E1E4E8">(),</span></span>
+<span class="line"><span style="color:#E1E4E8">  confidence: z.</span><span style="color:#B392F0">number</span><span style="color:#E1E4E8">().</span><span style="color:#B392F0">min</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">).</span><span style="color:#B392F0">max</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">),</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span></code></pre>
+<p>ただ、この場合にLLMが生成した0.9という数値が実際の正解率とどの程度対応しているかは別途検証が必要です。先ほど紹介した次のトークンの確率分布を取得する方法に関しても、トークンが出現する確率を取得しただけで、実際の業務における正解率と一致することが保証されるわけではありません。</p>
+<p>Jevでは、この確率のCalibration自体を学習の目的に含めていると説明されています。もちろん、Jevを利用すればどのような業務に対しても正確な確率が取得できるという意味ではなく、実際に利用するデータでの評価は必要になります。</p>
+<p>なお、JevのAPIでは選択肢ごとの<code>probabilities</code>と、確率分布から算出される<code>confidence</code>は別の値として定義されています。
+例えば、二択のChoiceで一方の選択肢の確率が75%だった場合、Jevの定義では<code>confidence</code>は0.5になります。二択では何もわからなくても均等に確率を割り当てると50%になるため、50%（完全な不確実性）を0、100%を1として正規化し、どれだけ一方に確率が寄っているかを表現しているためです（参考：TypeSafe ― Confidence）。</p>
+<h3 id="gemini-decision-2">Gemini Decision 2</h3>
+<p>Googleからも2026年12月15日にGemini Decision 2が公開されています（Gemini Decision 2: A frontier decision model）。
+Gemini Decision 2では、入力とあらかじめ定義した質問をもとに、それぞれの選択肢に対する確率を直接取得できます。テキスト以外にも、画像・音声・動画・PDFの入力に対応しています。</p>
+<p>例えば、コールセンターの問い合わせを分類する場合、従来であれば音声をテキストに変換し、そのテキストをLLMに渡して分類結果をJSONで生成させる方法が考えられます。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>問い合わせの音声</span></span>
+<span class="line"><span>       ↓</span></span>
+<span class="line"><span>     文字起こし</span></span>
+<span class="line"><span>       ↓</span></span>
+<span class="line"><span>      LLM</span></span>
+<span class="line"><span>       ↓</span></span>
+<span class="line"><span>   分類結果のJSON</span></span></code></pre>
+<p>Gemini Decision 2では、音声を直接入力として与え、複数の質問に対する判断結果を取得できます。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>問い合わせの音声</span></span>
+<span class="line"><span>       ↓</span></span>
+<span class="line"><span> Gemini Decision 2</span></span>
+<span class="line"><span>   ┌───┼───┐</span></span>
+<span class="line"><span>   ↓   ↓   ↓</span></span>
+<span class="line"><span>  分類 緊急度 対応部署</span></span></code></pre>
+<p>予約の例に戻ると、PythonのSDKで以下のような呼び出しができます（Googleの公開例をもとに質問を予約用に書き換えたものであり、手元での動作確認はしていません）。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> google </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> genai</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">client </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> genai.Client(</span></span>
+<span class="line"><span style="color:#FFAB70">    http_options</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span><span style="color:#9ECBFF">"api_version"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"v1beta"</span><span style="color:#E1E4E8">}</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">result </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> client.decisions.create(</span></span>
+<span class="line"><span style="color:#FFAB70">    model</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"gemini-decision-2"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    input</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">"予約しているお店、1人増えても大丈夫ですか？"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    questions</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#9ECBFF">        "intent"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">            "type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"choice"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">            "instructions"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"ユーザーの意図に最も近いものを選んでください"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">            "criteria"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">                "check"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"変更できるか確認したい"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                "edit"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"予約内容を変更したい"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">                "other"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"どちらとも判断できない"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">            },</span></span>
+<span class="line"><span style="color:#E1E4E8">        },</span></span>
+<span class="line"><span style="color:#9ECBFF">        "guest_count"</span><span style="color:#E1E4E8">: {</span></span>
+<span class="line"><span style="color:#9ECBFF">            "type"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"noul"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#9ECBFF">            "instructions"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"予約人数に関する問い合わせですか？"</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">        },</span></span>
+<span class="line"><span style="color:#E1E4E8">    },</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(result.answers[</span><span style="color:#9ECBFF">"intent"</span><span style="color:#E1E4E8">].choice)</span></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(result.answers[</span><span style="color:#9ECBFF">"guest_count"</span><span style="color:#E1E4E8">].noul)</span></span></code></pre>
+<p>Googleの発表では、実際にYouTubeのレコメンドに利用するコンテンツの品質評価や、Google Shoppingでの商品のオファーの評価にもDecisions APIが利用されているそうです。
+なお、Gemini Decision 2についても、公開されている情報からは内部の詳細なモデルアーキテクチャや学習手法までは確認できませんでした。</p>
+<h3 id="従来の分類モデルとの違いと整理">従来の分類モデルとの違いと整理</h3>
+<p>ここまで書いていて、「そもそもこういった処理は以前から機械学習で行っていたのではないか」とも思いました。
+メールを迷惑メールかどうかに分類するモデルや、ECサイトで商品のカテゴリを分類するモデルは以前から存在しています。BERTなどの事前学習済みモデルに分類用の出力層を追加し、特定のタスクに対してFine-tuningする手法も一般的です。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>入力テキスト</span></span>
+<span class="line"><span>      ↓</span></span>
+<span class="line"><span>     BERT</span></span>
+<span class="line"><span>      ↓</span></span>
+<span class="line"><span>  分類用の出力層</span></span>
+<span class="line"><span>      ↓</span></span>
+<span class="line"><span>  各クラスの確率</span></span></code></pre>
+<p>こうしたモデルでも、文章を生成することなく分類結果と確率を取得できます。
+従来の固定クラスの分類器と比較して、今回のDecision Modelで特徴的なのは、<strong>判断したい内容や選択肢をアプリケーション側から実行時に定義できる点</strong>です。</p>
+<ul>
+<li>問い合わせはどの部署が対応するべきか</li>
+<li>このコードには破壊的な変更が含まれているか</li>
+<li>ユーザーにどういった画面を表示するべきか</li>
+<li>この文章は特定のテーマに関連しているか</li>
+</ul>
+<p>それぞれの用途に対して専用の分類モデルを学習させなくても、自然言語によって判断基準と選択肢を定義できます。Zero-shot Classificationなど近い手法は以前から存在しましたが、Decision Modelはこれまでの分類モデルとLLMの汎用性を組み合わせたものとして捉えると理解しやすいです。</p>
+<p>ここまでの手法の違いを整理すると、以下のようになります。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>方法</th><th>主な出力方法</th><th>判断基準の定義</th></tr></thead><tbody><tr><td>ルールベース</td><td>条件分岐</td><td>プログラム</td></tr><tr><td>固定クラスの分類モデル</td><td>クラスごとのスコア</td><td>学習データやモデルの定義</td></tr><tr><td>LLM + Structured Output</td><td>スキーマに従ったトークン生成</td><td>プロンプトとスキーマ</td></tr><tr><td>LLM + Logitsの取得</td><td>選択肢に対応するトークンの確率</td><td>プロンプトとトークンの対応付け</td></tr><tr><td>Decision Model</td><td>型付きの回答と確率分布</td><td>StateとQuestions</td></tr></tbody></table>
+<p>重要なのは、Decision Modelを利用しないと選択肢から何かを選べないわけではないということです。既にLLMを利用しているアプリケーションで、たまに1つの選択肢を取得したい程度であれば、Structured Outputで十分なケースも多いでしょう。</p>
+<p>一方で、アプリケーションの至るところで自然言語をもとに小さな判断を行いたい場合、複数の質問をまとめて処理できることや、判断結果の確率を後続の処理に利用できることには明確なメリットがあります。
+これまでLLMを利用するときに行っていた「プロンプトを作成 → JSON Schemaを定義 → レスポンスを取得 → 検証 → 分岐」という一連の処理の中で、そもそも最終的に欲しかったのが<strong>処理を分岐するための判断結果だけ</strong>だったというケースは、意外と多いのではないでしょうか。</p>
+<hr>
+<h2 id="decision-modelとgenerative-uiの組み合わせ">Decision ModelとGenerative UIの組み合わせ</h2>
+<p>ここで冒頭のGoogleの記事に戻ります。</p>
+<h3 id="llmはuiを生成する際に何を判断しているのか">LLMはUIを生成する際に何を判断しているのか</h3>
+<p>Googleの記事では、LLMがUIを生成する際に暗黙的に行っている判断を5つに分けています。予約画面に当てはめると以下のようになります。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>判断すること</th><th>予約の例</th></tr></thead><tbody><tr><td>そもそも画面が必要か</td><td>店名をテキストで回答するだけでよいか</td></tr><tr><td>どのコンポーネントを使うか</td><td>カレンダーや人数の入力欄が必要か</td></tr><tr><td>どう配置するか</td><td>一覧と詳細のどちらのレイアウトにするか</td></tr><tr><td>任意の項目を表示するか</td><td>要望を記入する欄を表示するか</td></tr><tr><td>どこにどの値を設定するか</td><td>文章中の日付は検索対象か、変更先か</td></tr></tbody></table>
+<p>これらを全部まとめてLLMに依頼して期待した画面が返ってこなかった場合、プロンプトを変更してもう一度生成してみるといった対応をしがちです。
+判断を分けておけば、例えば予約変更の画面が選択されているにもかかわらず、変更前の日付が変更後の日付として設定されているのであれば、まずは日付の紐付けを行っている処理を確認できます。</p>
+<p>Googleの記事には以下のように書かれています。</p>
+<blockquote>
+<p>Each decision is a separate question with its own probability, so each one can be logged, tested and tuned on its own.
+出典：Using decision models with A2UI</p>
+</blockquote>
+<p>それぞれの判断について個別にログを取得し、テストし、調整できるという設計です。</p>
+<h3 id="uiを生成する処理を分解する">UIを生成する処理を分解する</h3>
+<p>A2UIのDecision Modelに関するドキュメントを見ると、これらの処理を個別に取り入れられるようになっています。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>クラス</th><th>役割</th></tr></thead><tbody><tr><td><code>DecisionCascadeRouter</code></td><td>UIの必要性やテンプレート、必要なコンポーネントを判断する</td></tr><tr><td><code>DecisionFormat</code></td><td>テンプレートの選択やデータの紐付けを行う</td></tr><tr><td><code>ToolPointerBinder</code></td><td>ツールの実行結果と表示項目を紐付ける</td></tr><tr><td><code>GatedTemplateEvaluator</code></td><td>テンプレート内の任意の項目を表示するか判断する</td></tr><tr><td><code>ProseSurfaceUpgrader</code></td><td>テキストによる回答にカードを追加する</td></tr></tbody></table>
+<p>例えば<code>DecisionCascadeRouter</code>では、LLMを呼び出す前にそもそも画面を表示する必要があるかを判断します。テキストで回答できるのであれば、利用可能なコンポーネントの一覧をLLMに渡す必要もなくなります。</p>
+<p>これらを組み合わせると、以下のようなフローが構成できます（説明用に処理を簡略化しており、実際のフォールバックの動作は設定によって異なります）。</p>
+<p><img alt="UIが不要ならテキストで回答し、必要ならテンプレートを使う。適合するものがなければExpressで生成する例" loading="lazy" decoding="async" width="720" height="560" src="/_astro/003.BkxqGJxp_Z1dvpDX.svg" srcset=""></p>
+<p>いずれも現時点ではPythonの<code>a2ui-agent-experimental</code>という実験的なパッケージで提供されています。A2UIのプロトコル自体は1.0になっていますが、この仕組みがTypeScriptのAgent SDKでもそのまま使えるわけではありません（参考：a2ui-agent-experimental - PyPI）。</p>
+<h3 id="uiの生成にかかる時間とコスト">UIの生成にかかる時間とコスト</h3>
+<p>Typeaheadというサンプルでは、会議の予定を入力している途中でカードが表示され、日時や参加者を入力していくと該当する項目が埋まっていきます。このデモは冒頭の記事の動画を見るとわかりやすいです。</p>
+<p>Googleの記事では、約5問の質問をまとめた30バッチのベンチマークにおいて、以下の結果が紹介されています。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>モデル</th><th>レイテンシの中央値</th></tr></thead><tbody><tr><td>Jev</td><td>113ms</td></tr><tr><td>Gemini Decision 2</td><td>317ms</td></tr></tbody></table>
+<p>また、フォームやレシート、ダッシュボードなど16種類の構造化された画面を対象とした評価では、以下の結果が出ています（出典：Using decision models with A2UI）。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>項目</th><th>結果</th></tr></thead><tbody><tr><td>A2UI Expressの合格率</td><td>93.8%</td></tr><tr><td>DecisionFormatの合格率</td><td>93.8%</td></tr><tr><td>DecisionFormatの入力トークン数</td><td>Expressの約12分の1</td></tr></tbody></table>
+<p>なお、調査時点のA2UIの公式ガイドでは、質問数の中央値が6問の30バッチに対して、Jevが117ms、Gemini Decision 2が289msという結果も掲載されています。</p>
+<p>ここで注意したいのは、これらは1回の判定バッチにかかった時間であり、ユーザーが入力してから画面全体が表示されるまでの時間とは異なる点です。また、入力トークン数が12分の1になったからといって、アプリケーション全体の利用料金が12分の1になるわけでもありません。比較対象はあくまで「LLMにExpressで画面を記述させる場合」と「DecisionFormatを利用する場合」です。</p>
+<p>そもそも最初に紹介したReactの例であれば、ツールの実行結果を受け取った後に画面のレイアウトを生成するための入力トークン自体が必要ありません。</p>
+<hr>
+<h2 id="そもそもaiに判断させる必要があるのか">そもそもAIに判断させる必要があるのか</h2>
+<p>今回の記事を読んで最も面白いと感じたのは、LLMに行わせていた処理を分解していくと、Decision Modelに置き換えられる処理以外にも、<strong>普通にプログラムを書けば済む処理が結構出てくる</strong>という点です。</p>
+<h3 id="予約人数を1人増やす処理を分解する">予約人数を1人増やす処理を分解する</h3>
+<p>例えば、以下の3つのケースを考えてみます。</p>
+<ol>
+<li>チャットを開いて「来週の金曜日に予約しているお店、1人増やしたい」と入力する</li>
+<li>予約詳細を開いて、その画面上でAIに「1人増やしたい」と入力する</li>
+<li>予約詳細を開いて、人数の横のプラスボタンを押す</li>
+</ol>
+<p>1の場合は、来週の金曜日に該当する予約を検索し、対象の予約を特定する必要があります。
+2の場合は、今開いている予約がわかっているので、わざわざユーザーの入力から対象の予約を探し直す必要はありません。
+3に関しては、ユーザーが何をしたいかもすでに確定しています。</p>
+<p><img alt="予約詳細では対象が決まり、人数の＋ボタンを押すと変更量も決まる" loading="lazy" decoding="async" width="720" height="400" src="/_astro/004.DfsfHw9i_ZWXxu1.svg" srcset=""></p>
+<p>結果的にどれも「同じ予約の人数を1人増やす」という操作ですが、<strong>ユーザーがどこから操作を開始したかによって、AIに依頼したい処理が減っていきます</strong>。</p>
+<p>例えば、現在の予約人数が3人であれば、変更後の人数は4人です。「1人増やしたい」と「1人に変更したい」の違いを解釈するのにAIを利用するのはわかりますが、現在の人数を取得して1を足す処理までAIに依頼する必要はありません。</p>
+<p>実際に処理を分解すると以下のようになります。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>処理</th><th>実装方法の例</th></tr></thead><tbody><tr><td>自然言語からユーザーの意図を把握する</td><td>LLM、Decision Model</td></tr><tr><td>対象の予約を検索する</td><td>既存のAPI</td></tr><tr><td>予約の変更期限を確認する</td><td>ドメインロジック</td></tr><tr><td>予約の変更権限を確認する</td><td>認可処理</td></tr><tr><td>予約変更画面を表示する</td><td>既存のUIコンポーネント</td></tr><tr><td>変更後の人数や料金を計算する</td><td>ドメインロジック</td></tr><tr><td>変更処理を実行する</td><td>既存のAPI</td></tr><tr><td>変更内容について説明する</td><td>必要に応じてLLM</td></tr></tbody></table>
+<p>これまで開発してきたソフトウェアにAIを組み込もうとした場合、すでに実装されているものが大半を占めているはずです。</p>
+<h3 id="if文で判断できるようにしたのは誰か">if文で判断できるようにしたのは誰か</h3>
+<p>「if文で書けるのであればif文で書けばよい」というと当たり前の話ですが、そもそも<strong>なぜif文で書けるようになったのか</strong>を考えると、興味深い構図が見えてきます。</p>
+<p>自由記述のテキストエリアに「1人増やしたい」と書かれた場合、それが何の人数を指すのか、変更したいのか、変更できるかを聞いているのかを解釈する必要があります。
+一方で、ユーザーが予約の詳細画面で人数の横のプラスボタンを押した場合は、対象の予約も、変更する項目も、変更量もわかっています。</p>
+<p>バックエンドから見ると、予約IDと変更後の人数を受け取るAPIを用意するという、よくある実装になります。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="http"><code><span class="line"><span style="color:#F97583">PATCH</span><span style="color:#E1E4E8"> /reservations/123</span></span>
+<span class="line"><span style="color:#85E89D">Content-Type</span><span style="color:#F97583">:</span><span style="color:#9ECBFF"> application/json</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#E1E4E8">{</span></span>
+<span class="line"><span style="color:#79B8FF">  "guestCount"</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">4</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p>このAPIに必要な情報が揃っているのは、フロントエンドで「予約を選択し、その予約に対して人数を変更する」という操作ができるように設計されているからです。つまり、<strong>UIの設計によって、バックエンドで解釈しなければいけない情報の曖昧さが変わってくる</strong>わけです。</p>
+<p>実際、JevとA2UIを組み合わせたjev2uiというサンプルでも、ユーザーが一覧の項目を選択した後、どの詳細を表示すればよいかがわかっているので、その部分はコードで処理しています。
+自然言語で何でも入力できるようにした結果、これまでUIが担っていた情報の整理や構造化までAIに行わせる必要が出てきた、という見方もできます。</p>
+<h3 id="オブジェクト指向uiデザインの観点から考える">オブジェクト指向UIデザインの観点から考える</h3>
+<p>ちょうどGoogleの記事が公開されたのと同じ12月21日に、技術評論社から『オブジェクト指向UIデザイン』の著者である上野学さん、藤井幸多さんのインタビュー記事が公開されていました。その中で上野さんが以下のように話されています。</p>
+<blockquote>
+<p>「どう表すか」の前に「何を現すか」を問い続けるのです。
+出典：オブジェクト指向UIデザインのこれまで、そしてこれから</p>
+</blockquote>
+<p>これを読んで、今回の予約の例でも「何をもって予約を特定できるのか」をあまり考えずに、予約の詳細画面を表示するという話をしていたことに気づきました。</p>
+<h4 id="前の予約はどの予約か">「前の予約」はどの予約か</h4>
+<p>例えば同じお店に以下の2件の予約が入っているとします。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>予約</th><th>日時</th><th>人数</th><th>Webからの人数変更</th></tr></thead><tbody><tr><td>A</td><td>1月8日 19時</td><td>3人</td><td>期限切れ</td></tr><tr><td>B</td><td>1月15日 19時</td><td>3人</td><td>変更可能</td></tr></tbody></table>
+<p>これらが表示されている状態で「前の予約の人数を変更したい」と言われた場合、日付が前の予約なのか、先ほどまで詳細を開いていた予約なのか、これだけでは判断できません。
+仮にDecision Modelが99%の確率で予約変更フォームを選択したとしても、どちらの予約を変更したいかという質問には答えていません。</p>
+<p>また、変更できる予約はBしかないので、Bを表示すればよさそうにも思えます。ただ、ユーザーが変更したかったのがAだった場合、勝手にBの変更画面が開くのは非常に危険です。どちらも同じお店で、同じ時間に同じ人数で予約しています。</p>
+<p>この場合は2件とも表示して、ユーザーに選択してもらうのが適切です。Aを選択したのであれば、Webからの変更期限を過ぎていることを伝える必要があります。<strong>ユーザーがどの予約を変更したいかという話と、ユーザーがどの予約を変更できるかという話は別</strong>だからです。</p>
+<p>予約一覧から開いても、AIとの対話から開いても、適切なテンプレートが見つからずLLMが画面を組み立てたとしても、この制約は変わりません。実際に変更を受け付けるAPIでは、リクエストごとに対象の予約に対する操作権限を確認する必要がありますし（参考：OWASP ― Authorization Cheat Sheet）、画面を開いてから確定するまでの間に変更期限を過ぎることもあるため、変更時点で再度チェックすることが不可欠です。</p>
+<h4 id="aiによってオブジェクトへのアクセス方法が増える">AIによってオブジェクトへのアクセス方法が増える</h4>
+<p>前回のOOUIの記事では、「予約変更」というタスクを選択した後に予約を探す方法と、予約を選択した後に「変更」という操作を選択する方法について書きました。
+自然言語で操作する場合は、ユーザーが「予約を変更したい」というタスクを起点に操作を開始することもできます。ただ、最終的に操作する対象は同じ「予約」です。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>予約一覧から選択 ──┐</span></span>
+<span class="line"><span>                   │</span></span>
+<span class="line"><span>検索結果から選択 ──┼─→ 予約</span></span>
+<span class="line"><span>                   │     ├─ 詳細の確認</span></span>
+<span class="line"><span>AIとの対話から選択 ┘     ├─ 人数変更</span></span>
+<span class="line"><span>                         ├─ 日時変更</span></span>
+<span class="line"><span>                         └─ キャンセル</span></span></code></pre>
+<p>予約一覧から開く予約詳細画面と、AIとの対話から開く予約詳細画面で、それぞれ別の変更処理を実装する必要はありません。表示する情報の量や強調する項目は異なるかもしれませんが、操作している予約の同一性や予約に対して可能な操作は共通しているはずです。
+バックエンドの設計でいうと、同じドメインモデルに対して複数のインターフェースを提供しているようなものだと捉えると理解しやすいです。</p>
+<h4 id="毎回uiが変わることは使いやすいのか">毎回UIが変わることは使いやすいのか</h4>
+<p>前回の記事では、ソフトウェアを道具として利用するという話も書きました。
+例えば、毎日何十件も予約の変更を行っているお店のスタッフであれば、一覧のどこに人数が表示されていて、どこを押せば変更できるかを覚えているはずです。変更したい項目をAIが推測して一番上に持ってきてくれたとしても、今まで同じ位置にあった項目が毎回移動するようになると、かえって探すのに時間がかかります。</p>
+<p>キーボードで順番に入力している途中で項目が追加されると、次にどこにフォーカスが移動するかもわかりづらくなります（参考：W3C ― Understanding Success Criterion 2.4.3: Focus Order）。また、AIによって画面が再構成されたときに、ユーザーが入力していた内容や選択状態をどう維持するかという問題もあります。</p>
+<p>一方で、「今週末の予約で、アレルギーに関する要望が備考欄に書かれているものを席ごとにまとめてほしい」と言われた場合はどうでしょうか。
+普段の予約一覧には必要のない項目もありますし、お店によって確認したい内容も違います。このような一覧をその都度作れるのであれば、非常に実用的です。もちろん、AIによる抽出には見落としも考えられるため、元の予約の備考もすぐに確認できるようにしておきたいところです。</p>
+<p>個人的には、こういった<strong>その場で必要になった切り口でオブジェクトを並べて見られること</strong>に、Generative UIの面白さを感じます。普段使っている予約一覧と、今作った一覧のどちらから詳細を開いても、同じ予約に辿り着けます。新しい一覧を作るたびに、予約の変更機能まで作り直す必要はありません。</p>
+<hr>
+<h2 id="確率的な処理をソフトウェアにどこまで組み込むか">確率的な処理をソフトウェアにどこまで組み込むか</h2>
+<p>Decision Modelについて調べていてもう1つ気になったのは、取得した確率をもとにどのようにアプリケーションの処理を分岐するのかという点です。</p>
+<h3 id="判断できなかった場合にどうするか">判断できなかった場合にどうするか</h3>
+<p>A2UIのガイドでは、テンプレートを選択する際の<code>DecisionCascadeRouter</code>の閾値はデフォルトで0.7となっています。この数値を下回った場合にどうするかも、アプリケーションによって変わってきます。</p>
+<p>例えば、表示するのに適したテンプレートが存在しない場合は、LLMにExpressで画面を生成してもらう方法があります（実際に<code>DecisionFormat</code>でこの処理を行う場合は、代わりに使うExpressの記述や生成処理を用意しておく必要があります）。
+一方で、どの予約を変更するのかわからない場合は、いくらきれいな画面を生成しても解決しません。ユーザーに確認するほうが確実です。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>状況</th><th>対応</th></tr></thead><tbody><tr><td>UIが必要か判断できない</td><td>テキストで回答する</td></tr><tr><td>適切なテンプレートが存在しない</td><td>LLMでUIを生成する</td></tr><tr><td>操作対象が特定できない</td><td>候補を提示してユーザーに選択してもらう</td></tr><tr><td>ユーザーの意図が曖昧</td><td>追加で質問する</td></tr><tr><td>操作権限が確認できない</td><td>操作を許可しない</td></tr><tr><td>AIのAPIが利用できない</td><td>通常の画面を利用してもらう</td></tr></tbody></table>
+<p>AIが判断できなかったときに、より高性能なAIに判断させるという選択肢もありますが、ユーザーに判断してもらったり、通常のGUIを利用してもらったりすることも有力な設計です。</p>
+<h3 id="どの程度の確率で判断するのか">どの程度の確率で判断するのか</h3>
+<p>先ほどCalibrationについても触れましたが、どの程度の確率であればその回答を採用してよいのかも重要な論点です。
+「Evaluating and Benchmarking the System One Model Jev」では、Jev 1.13.0を37のデータセット、346,009件のリクエスト（分類、ルーティング、自然言語推論、モデレーション、契約条項の分析など）で評価しています。その中では、二値判定の閾値を調整することで、契約条項に関するデータセットの1つであるUNFAIR-ToSでmicro-F1が0.50から0.75に改善したという報告があります。</p>
+<p>A2UIの公式ガイドでも、モデルを変更した場合には実際のラベル付きデータを利用して閾値を再検証することが推奨されています。</p>
+<p>ここで考える必要があるのは、単純な正解率だけではありません。例えば、以下の処理がそれぞれ99%の正解率だったとします。</p>
+<ul>
+<li>おすすめの記事を表示する</li>
+<li>問い合わせの担当部署を振り分ける</li>
+<li>予約変更画面を表示する</li>
+<li>予約をキャンセルする</li>
+</ul>
+<p>同じ99%でも、間違えた場合の影響は大きく異なります。ユーザーが簡単に修正できるものもあれば、一度実行すると元に戻せないものもあります。また、認可処理に関しては、モデルが99.99%の確率で操作可能と判断したからといって、その操作を許可してよいという話にはなりません。</p>
+<p>実際に自分たちのサービスに組み込むのであれば、どういった入力で誤った判断をするか、判断できずにユーザーに確認するケースがどの程度あるかを検証する必要があります。</p>
+<h3 id="何と比較して評価するか">何と比較して評価するか</h3>
+<p>仮に今回の予約画面で検証するのであれば、以下の4パターンを比較してみたいです。</p>
+<ol>
+<li>LLMにExpressでUIを記述させる</li>
+<li>LLMのStructured Outputで既存の画面を選択する</li>
+<li>Decision Modelで同じ画面を選択する</li>
+<li>キーワードや現在の画面の状態をもとにコードで同じ画面を選択する</li>
+</ol>
+<p>1と3だけを比較して速くなったとしても、テンプレートを用意したことで速くなったのか、利用するモデルを変えたことで速くなったのかわかりません。ちなみにA2UIのQuickstartにも、APIキーがない場合にキーワードによるルールでDecision Modelの代わりをする<code>RuleStandIn</code>という実装が用意されています。</p>
+<p>比較する際には、以下のような項目を計測したいです。</p>
+<ul>
+<li>適切な画面が表示された割合</li>
+<li>正しい操作対象を特定できた割合</li>
+<li>判断できない場合に適切にユーザーに確認できた割合</li>
+<li>誤った操作に誘導してしまった割合</li>
+<li>モデルの呼び出し回数とコスト</li>
+<li>最初のUIが表示されるまでの時間</li>
+<li>正しい操作対象に対して操作可能になるまでの時間</li>
+</ul>
+<p>また、「最初に何かしらの画面が表示されるまでの時間」と、「ユーザーが変更したかった予約を開いて実際に人数を変更できるようになるまでの時間」は分けて計測すべきです。今回の予約Aのように、変更できないことが早くわかるのが正しいケースもあります。変更フォームを表示できたことを成功としてしまうと、一番避けたい実装が一番高く評価されるかもしれません。</p>
+<hr>
+<h2 id="まとめ">まとめ</h2>
+<p>今回はDecision ModelとGenerative UIについて調べて考えたことをまとめました。</p>
+<p>最初はA2UIを利用してAIにどのようにUIを生成させるのかに興味を持って調べ始めたのですが、Decision Modelについて調べていく中で、そもそもどこまでAIに生成させる必要があるのかを考えるようになりました。</p>
+<p>LLMに一度のプロンプトで依頼していた処理を分解してみると、文章を生成する必要があるもの、選択肢の中から判断できればよいもの、従来のプログラムで実装できるものなどが混在しています。こうした処理を分解し、それぞれに適切な実装方法を選択するというのは、これまでソフトウェアエンジニアが行ってきた設計と本質的には変わりません。</p>
+<p>また、前回の記事では「AIが操作対象を探してきて、ユーザーがそのオブジェクトを直接操作する」という話を書きました。今回もう少し具体的に考えてみて、逆に<strong>ユーザーがオブジェクトを選択することで、AIに渡さなければいけなかった情報や、AIに判断させていた処理が減っていく</strong>という対称性が非常に面白いと感じました。</p>
+<p>バックエンドの実装をしていると、APIのリクエストとして予約IDが渡ってくることを当たり前のように考えてしまいます。ただ、ユーザーは予約IDを知っていたわけではなく、画面に表示されているお店の名前や日付を見て、自分の変更したい予約を選択しています。この一連のやり取りをUIが担っていたわけです。自然言語でソフトウェアを操作できるようになったことで、これまで自分たちが作ってきたUIがそもそも何をしていたのかを、あらためて考えるきっかけにもなりました。</p>
+<p>生成AIの能力が向上することで、これまで人間が明示的にプログラムとして記述していた処理の多くをAIに任せられるようになってきています。だからこそ、AIに何を生成させるのかと合わせて、何をあらかじめソフトウェアとして定義しておくのか、どういうUIを用意しておけばAIに判断させずに済むのかについても考え続けていきたいです。</p>
+<hr>
+<h2 id="引用参考文献">引用・参考文献</h2>
+<h3 id="関連する過去の記事">関連する過去の記事</h3>
+<ul>
+<li><a href="https://lyricrime.com/posts/ooui-book/">「オブジェクト指向UIデザイン」を今読んで考えたこと</a></li>
+<li><a href="https://lyricrime.com/posts/2026-basic-ai-knowledge/">AI基礎知識 技術書を読むための前提知識 モデル編</a></li>
+<li><a href="https://lyricrime.com/posts/backend-to-frontend-architecture/">バックエンドの考え方から見るフロントエンドのアーキテクチャ設計</a></li>
+</ul>
+<h3 id="generative-uia2ui">Generative UI・A2UI</h3>
+<ul>
+<li>Google Developers Blog ― Using decision models with A2UI（本文引用）</li>
+<li>Google Developers Blog ― A2UI 1.0: Build delightful, fast, reliable, agentic experiences</li>
+<li>A2UI ― v1.0 Protocol Specification</li>
+<li>A2UI ― v1.0 Evolution Guide</li>
+<li>A2UI ― SDKs</li>
+<li>A2UI ― Inference Formats</li>
+<li>A2UI ― MCP Integration Overview</li>
+<li>A2UI ― How to Use Decision Models with A2UI</li>
+<li>A2UI ― Decision Models Quickstart</li>
+<li>A2UI Labs ― Typeahead</li>
+<li>a2ui-agent-experimental ― PyPI</li>
+<li>Dimitri Glazkov ― jev2ui</li>
+</ul>
+<h3 id="関連プロトコルライブラリ">関連プロトコル・ライブラリ</h3>
+<ul>
+<li>AG-UI Protocol</li>
+<li>MCP Apps</li>
+<li>Agent2Agent Protocol</li>
+<li>CopilotKit ― Components and surfaces</li>
+<li>Vercel AI SDK ― Generative User Interfaces</li>
+<li>Vercel AI SDK ― Generating Structured Data</li>
+</ul>
+<h3 id="decision-modelllm">Decision Model・LLM</h3>
+<ul>
+<li>OpenAI ― Introducing Structured Outputs in the API（本文引用）</li>
+<li>TypeSafe ― Introducing System One Models &#x26; Jev（本文引用）</li>
+<li>TypeSafe ― Introduction</li>
+<li>TypeSafe ― AI primer</li>
+<li>TypeSafe ― System One</li>
+<li>TypeSafe ― Confidence</li>
+<li>Google ― Gemini Decisions API</li>
+<li>Google ― Gemini Decision 2: A frontier decision model</li>
+</ul>
+<h3 id="論文研究資料">論文・研究資料</h3>
+<p>以下の論文については、生成AIによる要約を利用し、今回の記事に関連する部分を中心に理解した範囲で紹介しています。</p>
+<ul>
+<li>Evaluating and Benchmarking the System One Model Jev（2026）（本文引用）</li>
+<li>On Calibration of Modern Neural Networks（2017）</li>
+</ul>
+<h3 id="uiデザインソフトウェア設計">UIデザイン・ソフトウェア設計</h3>
+<ul>
+<li>技術評論社 ― オブジェクト指向UIデザインのこれまで、そしてこれから（本文引用）</li>
+<li>OWASP ― Authorization Cheat Sheet</li>
+<li>W3C ― Understanding Success Criterion 2.4.3: Focus Order</li>
+</ul></div></div><div class="footer"><div class="copyright">©︎ 2024 taisei miyaji</div><div class="icons"><span class="github"><a href="https://github.com/taiseimiyaji" target="_blank" rel="noopener"><img src="/github-mark/github-mark-white.png" width="100%" height="100%" alt="github"/></a></span></div></div></main></body></html>
