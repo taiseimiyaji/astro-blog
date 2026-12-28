@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="414" viewBox="0 0 720 414" role="img" aria-labelledby="title desc">
+<title id="title">同じ入力から3つの判断を得る</title>
+<desc id="desc">LLMはJSONの項目を順に生成し、JevはUIの要否、画面の選択、人数変更の希望に対する確率を並列に返す</desc>
+<rect width="720" height="414" rx="20" fill="#111827"/>
+<g font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">
+<text x="360" y="55" font-size="36" fill="#f3f4f6">同じ入力から3つの判断を得る</text>
+<text x="360" y="105" font-size="29" fill="#a5b4fc">Structured Output｜JSONを順に生成</text>
+<rect x="24" y="128" width="208" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="128" y="170" font-size="28" fill="#f3f4f6">UIの要否</text>
+<rect x="24" y="324" width="208" height="64" rx="14" fill="#3730a3" stroke="#6b7280"/>
+<text x="128" y="366" font-size="28" fill="#f3f4f6">必要  0.98</text>
+<rect x="256" y="128" width="208" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="360" y="170" font-size="28" fill="#f3f4f6">画面の選択</text>
+<rect x="256" y="324" width="208" height="64" rx="14" fill="#3730a3" stroke="#6b7280"/>
+<text x="360" y="366" font-size="28" fill="#f3f4f6">変更  0.96</text>
+<rect x="488" y="128" width="208" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="592" y="170" font-size="28" fill="#f3f4f6">人数変更</text>
+<rect x="488" y="324" width="208" height="64" rx="14" fill="#3730a3" stroke="#6b7280"/>
+<text x="592" y="366" font-size="28" fill="#f3f4f6">希望  0.99</text>
+<path d="M234 160h18m-8 -8l8 8 -8 8" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+<path d="M466 160h18m-8 -8l8 8 -8 8" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+<text x="360" y="255" font-size="30" fill="#a5b4fc">Jev｜3つの質問に並列で回答</text>
+<path d="M128 288H592M360 268V288" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+<path d="M128 288v30m-10 -10l10 10 10 -10" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+<path d="M360 288v30m-10 -10l10 10 10 -10" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+<path d="M592 288v30m-10 -10l10 10 10 -10" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+</g>
+</svg>

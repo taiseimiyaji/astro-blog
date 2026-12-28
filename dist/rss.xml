@@ -1,4 +1,9 @@
-<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Lyricrime.com</title><description>技術本駆動系WEBエンジニアの備忘録 気になっている技術をキャッチアップするために記事にしたりしています。あくまで個人的な感想を含んだ備忘録です。</description><link>https://www.lyricrime.com/</link><language>ja</language><item><title>ソフトウェア開発は、工芸から工業へ</title><link>https://www.lyricrime.com/posts/software-art-to-industry/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/software-art-to-industry/</guid><description>## 生成AI時代に問い直す品質とエンジニアリング
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Lyricrime.com</title><description>技術本駆動系WEBエンジニアの備忘録 気になっている技術をキャッチアップするために記事にしたりしています。あくまで個人的な感想を含んだ備忘録です。</description><link>https://www.lyricrime.com/</link><language>ja</language><item><title>AIに生成させないという設計 ― Decision ModelとGenerative UI</title><link>https://www.lyricrime.com/posts/decision-model-generative-ui/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/decision-model-generative-ui/</guid><description>## はじめに
+
+先日、[「オブジェクト指向UIデザイン」を今読んで考えたこと](https://lyricrime.com/posts/ooui-book/)という記事を書きました。
+その中で、AIがユーザーの操作したいオブジェクトを探してきて、ユーザーがそのオブジェクトをGUI上で直接操作するといった使い方について少し触れました。
+
+例えば飲食店の予約をしていて、人数を変更したい場合に、予約し...</description><pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate><category>ai</category><category>UI</category></item><item><title>ソフトウェア開発は、工芸から工業へ</title><link>https://www.lyricrime.com/posts/software-art-to-industry/</link><guid isPermaLink="true">https://www.lyricrime.com/posts/software-art-to-industry/</guid><description>## 生成AI時代に問い直す品質とエンジニアリング
 
 生成AIによってソフトウェア開発の在り方が大きく変わりつつある。
 

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="title desc">
+<title id="title">A2UIで予約人数を表示する</title>
+<desc id="desc">AgentがJSONで伝えた構造とデータを、Rendererが登録済みの部品で表示する</desc>
+<rect width="720" height="400" rx="20" fill="#111827"/>
+<g font-family="system-ui, sans-serif" font-weight="600" text-anchor="middle">
+<text x="360" y="55" font-size="36" fill="#f3f4f6">A2UIで予約人数を表示する</text>
+<rect x="24" y="88" width="324" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="186" y="130" font-size="28" fill="#f3f4f6">構造　テキストとボタン</text>
+<rect x="372" y="88" width="324" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="534" y="130" font-size="28" fill="#f3f4f6">データ　人数は3人</text>
+<path d="M186 152v24H534v-24" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+<path d="M360 176v26m-10 -10l10 10 10 -10" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+<rect x="104" y="206" width="512" height="64" rx="14" fill="#3730a3" stroke="#6b7280"/>
+<text x="360" y="248" font-size="28" fill="#f3f4f6">Renderer が登録部品で描画</text>
+<path d="M360 270v35m-10 -10l10 10 10 -10" stroke="#a5b4fc" stroke-width="4" fill="none"/>
+<rect x="164" y="310" width="392" height="64" rx="14" fill="#1f2937" stroke="#6b7280"/>
+<text x="360" y="352" font-size="28" fill="#f3f4f6">予約人数　　 −　3人　＋</text>
+</g>
+</svg>
